@@ -1,0 +1,359 @@
+<Window x:Class="RefTab.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="RefTab"
+        Height="420"
+        Width="620"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True">
+
+    <Window.Resources>
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style x:Key="BaseGrid" TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#C8D8E8"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="RowBackground" Value="#141820"/>
+            <Setter Property="AlternatingRowBackground" Value="#1A2030"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#1E2A38"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="RowHeight" Value="26"/>
+            <Setter Property="ColumnHeaderHeight" Value="30"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="CanUserResizeColumns" Value="False"/>
+            <Setter Property="CanUserSortColumns" Value="False"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="ColumnWidth" Value="*"/>
+        </Style>
+
+        <Style x:Key="GridRow" TargetType="DataGridRow">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#253045"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#1F3A5C"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridCell" TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="8,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="#E8F4FF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <ControlTemplate x:Key="HeaderTemplate" TargetType="DataGridColumnHeader">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="0,0,1,0"
+                    Padding="{TemplateBinding Padding}">
+                <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+        </ControlTemplate>
+
+        <Style x:Key="HeaderBase" TargetType="DataGridColumnHeader">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Template" Value="{StaticResource HeaderTemplate}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="HeaderBlue" TargetType="DataGridColumnHeader" BasedOn="{StaticResource HeaderBase}">
+            <Setter Property="Background" Value="#0D1B6E"/>
+            <Setter Property="BorderBrush" Value="#1A2A7A"/>
+        </Style>
+
+        <Style x:Key="HeaderTeal" TargetType="DataGridColumnHeader" BasedOn="{StaticResource HeaderBase}">
+            <Setter Property="Background" Value="#0A2222"/>
+            <Setter Property="BorderBrush" Value="#0F3333"/>
+        </Style>
+
+        <Style x:Key="HeaderViolet" TargetType="DataGridColumnHeader" BasedOn="{StaticResource HeaderBase}">
+            <Setter Property="Background" Value="#1A0D30"/>
+            <Setter Property="BorderBrush" Value="#280F48"/>
+        </Style>
+
+        <Style x:Key="SlimScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="5"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid>
+                            <Track Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#2A4070" CornerRadius="3"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border CornerRadius="10" BorderThickness="1" BorderBrush="#2A3550">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0D1117" Offset="0"/>
+                <GradientStop Color="#111827" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="6" Opacity="0.8"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" CornerRadius="10,10,0,0" Padding="14,8">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#0D1B6E" Offset="0"/>
+                        <GradientStop Color="#111827" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="#4A7CF8" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <Ellipse.Effect>
+                            <DropShadowEffect Color="#4A7CF8" BlurRadius="8" ShadowDepth="0"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+                    <TextBlock Text="TABELAS DE REFERÊNCIA"
+                               Foreground="White"
+                               FontFamily="Consolas"
+                               FontSize="14"
+                               FontWeight="Bold"/>
+                    <TextBlock Text=" - Lajes  .  Ancoragem  .  Bitolas  .  Unidades"
+                               Foreground="#FF8C00"
+                               FontFamily="Consolas"
+                               FontSize="12"/>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer x:Name="MainScrollViewer"
+                          Grid.Row="1"
+                          Padding="14,6,14,14"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}"/>
+                </ScrollViewer.Resources>
+
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                        <Border Width="3" CornerRadius="2" Background="#4A7CF8" Margin="0,1,8,1"/>
+                        <TextBlock Text="ARMADURAS PARA LAJE" Style="{StaticResource SectionLabel}"/>
+                    </StackPanel>
+                    <Border BorderBrush="#1A2A5A" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,10">
+                        <DataGrid x:Name="DgArmadura"
+                                  ItemsSource="{Binding Armadura}"
+                                  Style="{StaticResource BaseGrid}"
+                                  RowStyle="{StaticResource GridRow}"
+                                  CellStyle="{StaticResource GridCell}"
+                                  AutoGenerateColumns="False"
+                                  PreviewMouseWheel="DataGrid_PreviewMouseWheel">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="C/ (cm)" Binding="{Binding C}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="5" Binding="{Binding Five}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="6,3" Binding="{Binding SixThree}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="8" Binding="{Binding Eight}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="10" Binding="{Binding Ten}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="12,5" Binding="{Binding TwelvePointFive}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="16" Binding="{Binding Sixteen}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="20" Binding="{Binding Twenty}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                                <DataGridTextColumn Header="25" Binding="{Binding TwentyFive}" Width="*" HeaderStyle="{StaticResource HeaderBlue}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                        <Border Width="3" CornerRadius="2" Background="#E0922E" Margin="0,1,8,1"/>
+                        <TextBlock Text="COMPRIMENTO DE ANCORAGEM (Lb)" Style="{StaticResource SectionLabel}"/>
+                    </StackPanel>
+                    <Border BorderBrush="#3A2000" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Background="#3A2000">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Grid.Column="0" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,4">
+                                    <TextBlock Text="Concreto" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="CA-25" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="3" Grid.ColumnSpan="2" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="CA-50" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="5" Grid.ColumnSpan="2" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="CA-60" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <Border Grid.Row="1" Grid.Column="0" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3"/>
+                                <Border Grid.Row="1" Grid.Column="1" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="Boa Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="2" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="Ma Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="3" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="Boa Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="4" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="Ma Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="5" BorderBrush="#5A3500" BorderThickness="0,0,1,1" Padding="4,3">
+                                    <TextBlock Text="Boa Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="6" BorderBrush="#5A3500" BorderThickness="0,0,0,1" Padding="4,3">
+                                    <TextBlock Text="Ma Aderencia" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+
+                            <DataGrid x:Name="DgPadrao"
+                                      ItemsSource="{Binding Padrao}"
+                                      Style="{StaticResource BaseGrid}"
+                                      RowStyle="{StaticResource GridRow}"
+                                      CellStyle="{StaticResource GridCell}"
+                                      AutoGenerateColumns="False"
+                                      HeadersVisibility="None"
+                                      PreviewMouseWheel="DataGrid_PreviewMouseWheel">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Binding="{Binding Concreto}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding BoaAd}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding MaAd}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding BoaAd50}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding MaAd50}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding BoaAd60}" Width="*"/>
+                                    <DataGridTextColumn Binding="{Binding MaAd60}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                        <Border Width="3" CornerRadius="2" Background="#3BCCC0" Margin="0,1,8,1"/>
+                        <TextBlock Text="TABELA DE BITOLAS" Style="{StaticResource SectionLabel}"/>
+                    </StackPanel>
+                    <Border BorderBrush="#0F3333" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,10">
+                        <DataGrid x:Name="DgBitolas"
+                                  ItemsSource="{Binding Bitolas}"
+                                  Style="{StaticResource BaseGrid}"
+                                  RowStyle="{StaticResource GridRow}"
+                                  CellStyle="{StaticResource GridCell}"
+                                  AutoGenerateColumns="False"
+                                  PreviewMouseWheel="DataGrid_PreviewMouseWheel">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="phi (mm)" Binding="{Binding Phi}" Width="*" HeaderStyle="{StaticResource HeaderTeal}"/>
+                                <DataGridTextColumn Header="Area (cm2)" Binding="{Binding Area}" Width="*" HeaderStyle="{StaticResource HeaderTeal}"/>
+                                <DataGridTextColumn Header="Perim. (cm)" Binding="{Binding Perm}" Width="*" HeaderStyle="{StaticResource HeaderTeal}"/>
+                                <DataGridTextColumn Header="Peso (kg/m)" Binding="{Binding Peso}" Width="*" HeaderStyle="{StaticResource HeaderTeal}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                        <Border Width="3" CornerRadius="2" Background="#A07AEA" Margin="0,1,8,1"/>
+                        <TextBlock Text="TABELA DE CONVERSAO DE UNIDADES" Style="{StaticResource SectionLabel}"/>
+                    </StackPanel>
+                    <Border BorderBrush="#280F48" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,4">
+                        <DataGrid x:Name="DgConversao"
+                                  ItemsSource="{Binding Conversao}"
+                                  Style="{StaticResource BaseGrid}"
+                                  AutoGenerateColumns="False"
+                                  PreviewMouseWheel="DataGrid_PreviewMouseWheel">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Col1}" Value="Obtem">
+                                            <Setter Property="Background" Value="#1A0D30"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Height" Value="30"/>
+                                            <Setter Property="Header" Value=""/>
+                                            <Setter Property="BorderBrush" Value="#280F48"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+
+                            <DataGrid.CellStyle>
+                                <Style TargetType="DataGridCell" BasedOn="{StaticResource GridCell}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Col1}" Value="Obtem">
+                                            <Setter Property="Background" Value="#1A0D30"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.CellStyle>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tendo" Binding="{Binding Col1}" Width="*" HeaderStyle="{StaticResource HeaderViolet}"/>
+                                <DataGridTextColumn Header="Multiplicar por" Binding="{Binding Col2}" Width="*" HeaderStyle="{StaticResource HeaderViolet}"/>
+                                <DataGridTextColumn Header="Obtem" Binding="{Binding Col3}" Width="*" HeaderStyle="{StaticResource HeaderViolet}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

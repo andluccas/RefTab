@@ -1,0 +1,6 @@
+bin/
+obj/
+.idea/
+
+# Keep publish artifacts out of source control by default
+publish/
