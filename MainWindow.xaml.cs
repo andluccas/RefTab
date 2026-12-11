@@ -1,111 +1,299 @@
-using System;
-using System.Drawing;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
-using System.Windows.Threading;
-using WinForms = System.Windows.Forms;
 
 namespace RefTab
 {
+    /// <summary>
+    /// Painel flutuante (flyout) que abre junto à área de notificação, no estilo do OneDrive:
+    /// clique no ícone da bandeja para abrir/fechar; clicar fora ou Esc oculta o painel.
+    /// </summary>
     public partial class MainWindow : Window
     {
-        private const double VisibleMargin = 5;
-        private const int MonitorIntervalMs = 100;
-        private const int CloseMargin = 200;
-        private const int ExpandAnimationMs = 300;
+        private const double PreferredWidth = 800;
+        private const double PreferredHeight = 700;
+        private const double EdgeGap = 0; // a margem do RootBorder já afasta o painel da barra de tarefas
+        private const double SlideOffset = 24;
+        private static readonly Duration AnimationDuration = TimeSpan.FromMilliseconds(180);
 
-        private readonly double _panelWidth;
-        private readonly DispatcherTimer _monitorTimer;
-        private bool _isExpanded;
+        private enum TaskbarEdge { Bottom, Top, Left, Right }
+
+        private DateTime _lastHiddenAt = DateTime.MinValue;
+        private bool _isOpen;
+        private bool _isPinned;
+        private bool _modalOpen;
+
+        private ViewModels.MainViewModel Vm => (ViewModels.MainViewModel)DataContext;
 
         public MainWindow()
         {
             InitializeComponent();
-
-            Width = 820;
-            Height = 620;
-            _panelWidth = Width;
-
-            // Start collapsed, leaving a thin strip visible at the left edge.
-            Left = -_panelWidth + VisibleMargin;
-            Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
             DataContext = new ViewModels.MainViewModel();
 
-            _monitorTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(MonitorIntervalMs) };
-            _monitorTimer.Tick += MonitorTimer_Tick;
-            _monitorTimer.Start();
-
-            Expand();
-        }
-
-        private void MonitorTimer_Tick(object? sender, EventArgs e)
-        {
-            if (WinForms.Control.MouseButtons != WinForms.MouseButtons.None)
+            Deactivated += (_, _) =>
             {
-                return;
-            }
-
-            var cursor = WinForms.Cursor.Position;
-            var closeRect = BuildExpandedCloseRect();
-            var currentRect = new Rectangle((int)Left, (int)Top, (int)Width, (int)Height);
-
-            if (currentRect.Contains(cursor))
-            {
-                Expand();
-            }
-            else if (!closeRect.Contains(cursor))
-            {
-                Collapse();
-            }
-        }
-
-        // Route wheel movement from inner grids to the main scroll area.
-        private void DataGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-        {
-            MainScrollViewer.ScrollToVerticalOffset(MainScrollViewer.VerticalOffset - e.Delta);
-            e.Handled = true;
-        }
-
-        private Rectangle BuildExpandedCloseRect()
-        {
-            return new Rectangle(
-                0 - CloseMargin,
-                (int)Top - CloseMargin,
-                (int)Width + CloseMargin * 2,
-                (int)Height + CloseMargin * 2);
-        }
-
-        private void Expand()
-        {
-            if (_isExpanded)
-            {
-                return;
-            }
-
-            AnimateLeft(Left, 0);
-            _isExpanded = true;
-        }
-
-        private void Collapse()
-        {
-            if (!_isExpanded)
-            {
-                return;
-            }
-
-            AnimateLeft(Left, -_panelWidth + VisibleMargin);
-            _isExpanded = false;
-        }
-
-        private void AnimateLeft(double from, double to)
-        {
-            var animation = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ExpandAnimationMs))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                if (!_isPinned && !_modalOpen)
+                {
+                    HideFlyout();
+                }
             };
 
-            BeginAnimation(LeftProperty, animation);
+            PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape)
+                {
+                    HideFlyout();
+                    e.Handled = true;
+                }
+            };
+        }
+
+        public bool IsOpen => _isOpen;
+
+        public bool IsPinned
+        {
+            get => _isPinned;
+            set
+            {
+                _isPinned = value;
+                if (PinButton.IsChecked != value)
+                {
+                    PinButton.IsChecked = value;
+                }
+
+                PinnedChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public event EventHandler? PinnedChanged;
+
+        /// <summary>Alterna o painel. Chamado no clique do ícone da bandeja.</summary>
+        public void Toggle()
+        {
+            if (_isOpen)
+            {
+                HideFlyout();
+                return;
+            }
+
+            // Clicar no ícone com o painel aberto primeiro desativa a janela (que se oculta);
+            // ignora o clique logo em seguida para não reabrir imediatamente.
+            if ((DateTime.Now - _lastHiddenAt).TotalMilliseconds < 300)
+            {
+                return;
+            }
+
+            ShowFlyout();
+        }
+
+        public void ShowFlyout()
+        {
+            if (_isOpen)
+            {
+                Activate();
+                return;
+            }
+
+            var edge = PlaceNearTray();
+            _isOpen = true;
+
+            Show();
+            Activate();
+            Focus();
+
+            var (fromX, fromY) = edge switch
+            {
+                TaskbarEdge.Top => (0.0, -SlideOffset),
+                TaskbarEdge.Left => (-SlideOffset, 0.0),
+                TaskbarEdge.Right => (SlideOffset, 0.0),
+                _ => (0.0, SlideOffset)
+            };
+
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            SlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, new DoubleAnimation(fromX, 0, AnimationDuration) { EasingFunction = ease });
+            SlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(fromY, 0, AnimationDuration) { EasingFunction = ease });
+            RootBorder.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, AnimationDuration));
+        }
+
+        public void HideFlyout()
+        {
+            if (!_isOpen)
+            {
+                return;
+            }
+
+            _isOpen = false;
+            _lastHiddenAt = DateTime.Now;
+
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120));
+            fade.Completed += (_, _) =>
+            {
+                if (!_isOpen)
+                {
+                    Hide();
+                }
+            };
+            RootBorder.BeginAnimation(OpacityProperty, fade);
+        }
+
+        /// <summary>
+        /// Posiciona o painel no canto da área de trabalho junto à área de notificação,
+        /// detectando em qual borda está a barra de tarefas (inferior, superior, esquerda ou direita).
+        /// Usa SystemParameters (em DIPs), então funciona com qualquer escala de DPI.
+        /// </summary>
+        private TaskbarEdge PlaceNearTray()
+        {
+            var work = SystemParameters.WorkArea;
+            var screenW = SystemParameters.PrimaryScreenWidth;
+
+            TaskbarEdge edge;
+            if (work.Left > 0)
+            {
+                edge = TaskbarEdge.Left;
+            }
+            else if (work.Top > 0)
+            {
+                edge = TaskbarEdge.Top;
+            }
+            else if (work.Right < screenW)
+            {
+                edge = TaskbarEdge.Right;
+            }
+            else
+            {
+                edge = TaskbarEdge.Bottom; // padrão (também quando a barra se oculta automaticamente)
+            }
+
+            Width = Math.Min(PreferredWidth, work.Width);
+            Height = Math.Min(PreferredHeight, work.Height);
+
+            // A área de notificação fica no canto inferior direito (barra inferior/direita),
+            // inferior esquerdo (barra à esquerda) ou superior direito (barra superior).
+            Left = edge == TaskbarEdge.Left ? work.Left + EdgeGap : work.Right - Width - EdgeGap;
+            Top = edge == TaskbarEdge.Top ? work.Top + EdgeGap : work.Bottom - Height - EdgeGap;
+            return edge;
+        }
+
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Permite arrastar o painel quando estiver fixado.
+            if (_isPinned && e.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+            }
+        }
+
+        private void PinButton_Changed(object sender, RoutedEventArgs e)
+        {
+            var pinned = PinButton.IsChecked == true;
+            if (pinned != _isPinned)
+            {
+                IsPinned = pinned;
+            }
+        }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e) => HideFlyout();
+
+        /// <summary>Abre um diálogo sem que o painel se oculte ao perder o foco.</summary>
+        private T Modal<T>(Func<T> show)
+        {
+            _modalOpen = true;
+            try
+            {
+                return show();
+            }
+            finally
+            {
+                _modalOpen = false;
+                Activate();
+            }
+        }
+
+        private void Info(string text) =>
+            Modal(() => MessageBox.Show(this, text, "RefTab", MessageBoxButton.OK, MessageBoxImage.Information));
+
+        // ------------------------------------------------------------------ Quantitativo
+        private void ColarQuantitativo_Click(object sender, RoutedEventArgs e) => ColarQuantitativo();
+
+        private void ColarQuantitativo()
+        {
+            if (!Clipboard.ContainsText())
+            {
+                Info("A área de transferência não contém texto. Copie as linhas (φ, Q, comp. em cm) no Excel.");
+                return;
+            }
+
+            var n = Vm.Quantitativo.Colar(Clipboard.GetText());
+            if (n == 0)
+            {
+                Info("Nenhuma linha reconhecida. Formato esperado por linha: φ, Q, comp. (cm) — ou N, φ, Q, comp. como na planilha.");
+            }
+        }
+
+        private void QuantGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            // Ctrl+V fora do modo de edição cola linhas do Excel.
+            if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && e.OriginalSource is not TextBox)
+            {
+                ColarQuantitativo();
+                e.Handled = true;
+            }
+        }
+
+        private void CopiarResumo_Click(object sender, RoutedEventArgs e)
+        {
+            var texto = Vm.Quantitativo.ResumoTexto;
+            if (string.IsNullOrEmpty(texto))
+            {
+                Info("Preencha a tabela de ferros primeiro.");
+                return;
+            }
+
+            Clipboard.SetText(texto);
+        }
+
+        // ------------------------------------------------------------------ Renomeador
+        private void EscolherPasta_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Pasta com os arquivos a renomear" };
+            if (Modal(() => dialog.ShowDialog(this)) == true)
+            {
+                Vm.Renomeador.Pasta = dialog.FolderName;
+            }
+        }
+
+        private void AtualizarPasta_Click(object sender, RoutedEventArgs e) => Vm.Renomeador.Carregar();
+
+        private void Renomear_Click(object sender, RoutedEventArgs e)
+        {
+            var r = Vm.Renomeador;
+            if (r.Alterados == 0)
+            {
+                Info("Nenhum arquivo com nome novo diferente do atual.");
+                return;
+            }
+
+            var confirm = Modal(() => MessageBox.Show(this,
+                $"Renomear {r.Alterados} arquivo(s) em\n{r.Pasta}?\n\nArquivos existentes não serão sobrescritos.",
+                "Renomear arquivos", MessageBoxButton.YesNo, MessageBoxImage.Question));
+            if (confirm == MessageBoxResult.Yes)
+            {
+                r.Renomear();
+            }
+        }
+
+        private void CopiarComandos_Click(object sender, RoutedEventArgs e)
+        {
+            var comandos = Vm.Renomeador.Comandos();
+            if (string.IsNullOrEmpty(comandos))
+            {
+                Info("Nenhum comando para gerar.");
+                return;
+            }
+
+            Clipboard.SetText(comandos);
+            Info("Comandos \"ren\" copiados. Cole no cmd aberto na pasta dos arquivos.");
         }
     }
 }

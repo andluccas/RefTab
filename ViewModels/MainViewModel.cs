@@ -1,108 +1,107 @@
-using System.Collections.ObjectModel;
 using RefTab.Models;
+using RefTab.Norma;
 
 namespace RefTab.ViewModels
 {
-    public class MainViewModel
+    public sealed class MainViewModel : ObservableObject
     {
-        public ObservableCollection<ArmaduraRow> Armadura { get; } = new(BuildArmaduraRows());
-        public ObservableCollection<PadraoRow> Padrao { get; } = new(BuildPadraoRows());
-        public ObservableCollection<BitolaRow> Bitolas { get; } = new(BuildBitolaRows());
-        public ObservableCollection<ConversionRow> Conversao { get; } = new(BuildConversaoRows());
+        private string _agregado = "Granito";
+        private RefTable _propriedadesConcreto = Tabelas.PropriedadesConcreto(1.0, "granito/gnaisse");
 
-        // Data is static reference content, so we keep it centralized as tuples and map to row records.
-        private static IEnumerable<ArmaduraRow> BuildArmaduraRows()
+        public AncoragemCalcViewModel AncoragemCalc { get; } = new();
+        public ArmaduraCalcViewModel ArmaduraCalc { get; } = new();
+        public FissuracaoCalcViewModel FissuracaoCalc { get; } = new();
+        public QuantitativoViewModel Quantitativo { get; } = new();
+        public RenomeadorViewModel Renomeador { get; } = new();
+
+        // Aba "Armaduras"
+        public IReadOnlyList<RefTable> Armaduras { get; } = new[]
         {
-            var rows = new[]
-            {
-                ("6", "3,33", "5,20", "8,38", "13,09", "20,45", "33,51", "52,36", "81,81"),
-                ("7", "2,86", "4,45", "7,18", "11,22", "17,53", "28,72", "44,88", "70,12"),
-                ("8", "2,50", "3,90", "6,28", "9,82", "15,34", "25,13", "39,27", "61,36"),
-                ("9", "2,22", "3,46", "5,59", "8,73", "13,64", "22,34", "34,91", "54,54"),
-                ("10", "2,00", "3,12", "5,03", "7,85", "12,27", "20,11", "31,42", "49,09"),
-                ("11", "1,82", "2,83", "4,57", "7,14", "11,16", "18,28", "28,56", "44,62"),
-                ("12", "1,67", "2,60", "4,19", "6,54", "10,23", "16,76", "26,18", "40,91"),
-                ("13", "1,54", "2,40", "3,87", "6,04", "9,44", "15,47", "24,17", "37,76"),
-                ("14", "1,43", "2,23", "3,59", "5,61", "8,77", "14,36", "22,44", "35,06"),
-                ("15", "1,33", "2,08", "3,35", "5,24", "8,18", "13,40", "20,94", "32,72"),
-                ("16", "1,25", "1,95", "3,14", "4,91", "7,67", "12,57", "19,63", "30,68"),
-                ("17", "1,18", "1,83", "2,96", "4,62", "7,22", "11,83", "18,48", "28,87"),
-                ("18", "1,11", "1,73", "2,79", "4,36", "6,82", "11,17", "17,45", "27,27"),
-                ("19", "1,05", "1,64", "2,65", "4,13", "6,46", "10,58", "16,53", "25,84"),
-                ("20", "1,00", "1,56", "2,51", "3,93", "6,14", "10,05", "15,71", "24,54"),
-                ("21", "0,95", "1,48", "2,39", "3,74", "5,84", "9,57", "14,96", "23,37"),
-                ("22", "0,91", "1,42", "2,28", "3,57", "5,58", "9,14", "14,28", "22,31"),
-                ("23", "0,87", "1,36", "2,19", "3,41", "5,34", "8,74", "13,66", "21,34"),
-                ("24", "0,83", "1,30", "2,09", "3,27", "5,11", "8,38", "13,09", "20,45"),
-                ("25", "0,80", "1,25", "2,01", "3,14", "4,91", "8,04", "12,57", "19,63"),
-                ("26", "0,77", "1,20", "1,93", "3,02", "4,72", "7,73", "12,08", "18,88"),
-                ("27", "0,74", "1,15", "1,86", "2,91", "4,55", "7,45", "11,64", "18,18"),
-                ("28", "0,71", "1,11", "1,80", "2,80", "4,38", "7,18", "11,22", "17,53"),
-                ("29", "0,69", "1,07", "1,73", "2,71", "4,23", "6,93", "10,67", "16,93"),
-                ("30", "0,67", "1,04", "1,68", "2,62", "4,09", "6,70", "10,47", "16,36")
-            };
+            Tabelas.ArmaduraLaje(),
+            Tabelas.Bitolas(),
+            Tabelas.AreaPorNumeroDeBarras()
+        };
 
-            return rows.Select(r => new ArmaduraRow(r.Item1, r.Item2, r.Item3, r.Item4, r.Item5, r.Item6, r.Item7, r.Item8, r.Item9));
+        // Aba "Ancoragem"
+        public IReadOnlyList<RefTable> Ancoragem { get; } = new[]
+        {
+            Tabelas.Ancoragem(),
+            Tabelas.Alpha0t(),
+            Tabelas.ProporcaoEmendas(),
+            Tabelas.PinosDobramento()
+        };
+
+        // Aba "Concreto"
+        public string Agregado
+        {
+            get => _agregado;
+            set
+            {
+                if (!Set(ref _agregado, value))
+                {
+                    return;
+                }
+
+                var (alpha, nome) = value switch
+                {
+                    "Basalto" => (1.2, "basalto/diabásio"),
+                    "Calcario" => (0.9, "calcário"),
+                    "Arenito" => (0.7, "arenito"),
+                    _ => (1.0, "granito/gnaisse")
+                };
+                PropriedadesConcreto = Tabelas.PropriedadesConcreto(alpha, nome);
+            }
         }
 
-        private static IEnumerable<PadraoRow> BuildPadraoRows()
+        public RefTable PropriedadesConcreto
         {
-            var rows = new[]
-            {
-                ("25", "42", "61", "38", "54", "73", "104"),
-                ("30", "38", "54", "33", "48", "64", "92"),
-                ("35", "34", "48", "30", "43", "58", "83"),
-                ("40", "31", "44", "28", "39", "53", "76"),
-                ("45", "29", "41", "25", "36", "49", "70"),
-                ("50", "27", "38", "24", "32", "46", "65"),
-                ("55", "25", "36", "22", "32", "43", "61"),
-                ("60", "24", "34", "21", "30", "41", "58")
-            };
-
-            return rows.Select(r => new PadraoRow(r.Item1, r.Item2, r.Item3, r.Item4, r.Item5, r.Item6, r.Item7));
+            get => _propriedadesConcreto;
+            private set => Set(ref _propriedadesConcreto, value);
         }
 
-        private static IEnumerable<BitolaRow> BuildBitolaRows()
+        public IReadOnlyList<RefTable> Concreto { get; } = new[]
         {
-            var rows = new[]
-            {
-                ("5", "0,20", "1,5", "0,154"),
-                ("6,3", "0,31", "2", "0,248"),
-                ("8", "0,50", "2,5", "0,393"),
-                ("10", "0,79", "3,15", "0,624"),
-                ("12,5", "1,23", "4", "0,988"),
-                ("16", "2,01", "5", "1,570"),
-                ("20", "3,14", "6,3", "2,480"),
-                ("25", "4,91", "8", "3,930"),
-                ("32", "8,04", "10", "6,240")
-            };
+            Tabelas.ParametrosElu(),
+            Tabelas.Beta1(),
+            Tabelas.FluenciaRetracao(),
+            Tabelas.ConstantesMateriais()
+        };
 
-            return rows.Select(r => new BitolaRow(r.Item1, r.Item2, r.Item3, r.Item4));
-        }
-
-        private static IEnumerable<ConversionRow> BuildConversaoRows()
+        // Aba "Durabilidade"
+        public IReadOnlyList<RefTable> Durabilidade { get; } = new[]
         {
-            var rows = new[]
-            {
-                ("tf", "10", "kN"),
-                ("kgf", "1/100", "kN"),
-                ("kgf", "10", "N"),
-                ("kgf/cm2", "1/10", "Mpa"),
-                ("kgf/cm2", "100", "kN/m2"),
-                ("kgf/cm2", "1/10", "MN/m2"),
-                ("kgf/cm2", "10", "N/cm2"),
-                ("kgf/cm2", "1/100", "kN/cm2"),
-                ("tf/m2", "10", "kN/m2"),
-                ("tf/m2", "1/100", "Mpa"),
-                ("tf/m2", "1/10", "kgf/cm2"),
-                ("tf/m3", "10", "kN/m3"),
-                ("MPa", "1000", "kN/m2"),
-                ("MPa", "1", "MN/m2"),
-                ("MPa", "1/10", "kN/cm2"),
-                ("Obtem", "Dividir por", "Tendo")
-            };
+            Tabelas.ClassesAgressividade(),
+            Tabelas.QualidadeConcreto(),
+            Tabelas.Cobrimentos(),
+            Tabelas.Fissuracao(),
+            Tabelas.DiametroEspacamentoFissuracao(),
+            Tabelas.ClassesConsequencia()
+        };
 
-            return rows.Select(r => new ConversionRow(r.Item1, r.Item2, r.Item3));
-        }
+        // Aba "Segurança"
+        public IReadOnlyList<RefTable> Seguranca { get; } = new[]
+        {
+            Tabelas.GammaF(),
+            Tabelas.GammaF2(),
+            Tabelas.Combinacoes(),
+            Tabelas.GammaCS(),
+            Tabelas.GammaN()
+        };
+
+        // Aba "Limites"
+        public IReadOnlyList<RefTable> Limites { get; } = new[]
+        {
+            Tabelas.DimensoesMinimas(),
+            Tabelas.Deslocamentos(),
+            Tabelas.DetalhamentoVigas(),
+            Tabelas.DetalhamentoPilares(),
+            Tabelas.DetalhamentoLajes()
+        };
+
+        // Aba "Unidades"
+        public IReadOnlyList<RefTable> Unidades { get; } = new[]
+        {
+            Tabelas.Conversao()
+        };
     }
 }
