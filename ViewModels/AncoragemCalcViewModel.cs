@@ -27,6 +27,11 @@ namespace RefTab.ViewModels
 
         public RefTable? Resultado { get => _resultado; private set => Set(ref _resultado, value); }
 
+        private IReadOnlyList<Kpi> _destaques = Array.Empty<Kpi>();
+
+        /// <summary>Resultados principais em destaque (ℓb, ℓb,nec, ℓ0t, ℓ0c).</summary>
+        public IReadOnlyList<Kpi> Destaques { get => _destaques; private set => Set(ref _destaques, value); }
+
         private static double AlphaAncoragem(string tipo) => tipo switch
         {
             "Gancho" => 0.7,
@@ -68,6 +73,7 @@ namespace RefTab.ViewModels
 
             if (erros.Count > 0)
             {
+                Destaques = Array.Empty<Kpi>();
                 Resultado = new RefTable
                 {
                     Title = "Resultado",
@@ -155,9 +161,19 @@ namespace RefTab.ViewModels
                 avisos.Add("Barras lisas (CA-25) tracionadas: gancho obrigatório (9.4.2.1).");
             }
 
+            string Cm(double v) => F(Math.Ceiling(v / 10 - 1e-9), 0);
+            string Phis(double v) => $"{F(v / phi, 1)}φ";
+            Destaques = new[]
+            {
+                new Kpi("ℓb básico", Cm(lb), "cm", Phis(lb) + " · 9.4.2.4", Accent.Blue),
+                new Kpi("ℓb,nec", Cm(lbNec), "cm", Phis(lbNec) + $" · α = {F(alpha, 1)}", Accent.Amber),
+                new Kpi("Traspasse ℓ0t", Cm(l0t), "cm", Phis(l0t) + $" · α0t = {F(a0t, 1)}", Accent.Rose),
+                new Kpi("Traspasse ℓ0c", Cm(l0c), "cm", Phis(l0c) + " · comprimidas", Accent.Teal)
+            };
+
             Resultado = new RefTable
             {
-                Title = $"Resultado – C{F(fck, 0)} · {Aco} · φ{Phi(phi)} · {Aderencia} aderência",
+                Title = $"Memória de cálculo – C{F(fck, 0)} · {Aco} · φ{Phi(phi)} · {Aderencia} aderência",
                 Accent = Accent.Amber,
                 Columns = new[] { "Parâmetro", "Valor", "Item" },
                 Widths = new[] { 2.4, 2.2, 0.8 },

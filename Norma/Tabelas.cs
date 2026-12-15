@@ -23,6 +23,7 @@ namespace RefTab.Norma
             return new RefTable
             {
                 Title = "Armaduras para laje – As (cm²/m)",
+                Keywords = "armadura laje espaçamento bitola área de aço por metro",
                 Reference = "As = Aφ · 100 / s",
                 Accent = Accent.Blue,
                 Groups = new[] { new HeaderGroup("", 1), new HeaderGroup("φ (mm)", phis.Length) },
@@ -49,6 +50,7 @@ namespace RefTab.Norma
             return new RefTable
             {
                 Title = "Tabela de bitolas",
+                Keywords = "diâmetro barra fio massa peso perímetro",
                 Reference = "NBR 7480 / " + N + " 8.3.3",
                 Accent = Accent.Teal,
                 Columns = new[] { "φ (mm)", "Área (cm²)", "Perím. (cm)", "Massa (kg/m)", "Uso" },
@@ -72,6 +74,7 @@ namespace RefTab.Norma
             return new RefTable
             {
                 Title = "Área de aço por número de barras (cm²)",
+                Keywords = "viga pilar quantidade de barras",
                 Accent = Accent.Teal,
                 Groups = new[] { new HeaderGroup("", 1), new HeaderGroup("φ (mm)", phis.Length) },
                 Columns = new[] { "nº" }.Concat(phis.Select(Phi)).ToArray(),
@@ -98,6 +101,7 @@ namespace RefTab.Norma
             return new RefTable
             {
                 Title = "Comprimento de ancoragem básico lb (em φ)",
+                Keywords = "ancoragem aderência boa má lb comprimento CA-50 CA-60 CA-25",
                 Reference = N + " 9.4.2.4",
                 Accent = Accent.Amber,
                 Groups = new[]
@@ -122,6 +126,7 @@ namespace RefTab.Norma
         public static RefTable Alpha0t() => new()
         {
             Title = "Coeficiente α0t – emendas por traspasse",
+            Keywords = "traspasse emenda transpasse",
             Reference = N + " Tabela 9.4",
             Accent = Accent.Amber,
             Columns = new[] { "Barras emendadas na mesma seção", "≤ 20 %", "25 %", "33 %", "50 %", "> 50 %" },
@@ -152,6 +157,7 @@ namespace RefTab.Norma
         public static RefTable PinosDobramento() => new()
         {
             Title = "Diâmetro dos pinos de dobramento (D)",
+            Keywords = "gancho dobra dobramento estribo pino",
             Reference = N + " Tabelas 9.1 e 9.2",
             Accent = Accent.Amber,
             Groups = new[] { new HeaderGroup("Elemento", 1), new HeaderGroup("Bitola (mm)", 1), new HeaderGroup("Tipo de aço", 3) },
@@ -370,6 +376,7 @@ namespace RefTab.Norma
         public static RefTable Cobrimentos() => new()
         {
             Title = "Cobrimento nominal cnom (mm) – Δc = 10 mm",
+            Keywords = "cobrimento cnom laje viga pilar solo",
             Reference = N + " Tabela 7.2",
             Accent = Accent.Rose,
             Groups = new[] { new HeaderGroup("Estrutura", 1), new HeaderGroup("Elemento", 1), new HeaderGroup("Classe de agressividade", 4) },
@@ -392,6 +399,7 @@ namespace RefTab.Norma
         public static RefTable Fissuracao() => new()
         {
             Title = "Exigências de durabilidade – fissuração",
+            Keywords = "fissura fissuração abertura wk protendido",
             Reference = N + " Tabela 13.4",
             Accent = Accent.Rose,
             Columns = new[] { "Concreto", "Protensão", "CAA", "Exigência", "Combinação" },
@@ -440,6 +448,7 @@ namespace RefTab.Norma
         public static RefTable GammaF() => new()
         {
             Title = "Coeficiente γf = γf1·γf3 (ELU)",
+            Keywords = "gama majoração coeficiente de ponderação ações",
             Reference = N + " Tabela 11.1",
             Accent = Accent.Violet,
             Groups = new[]
@@ -501,6 +510,7 @@ namespace RefTab.Norma
         public static RefTable GammaCS() => new()
         {
             Title = "Coeficientes de ponderação das resistências",
+            Keywords = "gama minoração gamac gamas concreto aço",
             Reference = N + " Tabela 12.1",
             Accent = Accent.Violet,
             Columns = new[] { "Combinações", "Concreto γc", "Aço γs" },
@@ -535,6 +545,7 @@ namespace RefTab.Norma
         public static RefTable DimensoesMinimas() => new()
         {
             Title = "Dimensões-limites",
+            Keywords = "dimensão mínima espessura largura laje viga pilar furo abertura nervurada",
             Reference = N + " 13.2",
             Accent = Accent.Blue,
             Columns = new[] { "Elemento", "Limite", "Item" },
@@ -563,6 +574,7 @@ namespace RefTab.Norma
         public static RefTable Deslocamentos() => new()
         {
             Title = "Limites para deslocamentos",
+            Keywords = "flecha deslocamento deformação contraflecha",
             Reference = N + " Tabela 13.3",
             Accent = Accent.Blue,
             Columns = new[] { "Efeito / exemplo", "Deslocamento a considerar", "Limite" },
@@ -596,6 +608,7 @@ namespace RefTab.Norma
         public static RefTable DetalhamentoVigas() => new()
         {
             Title = "Detalhamento – vigas",
+            Keywords = "viga estribo armadura mínima máxima pele espaçamento",
             Reference = N + " 17.3 / 17.4 / 18.3",
             Accent = Accent.Blue,
             Columns = new[] { "Item", "Requisito", "Ref." },
@@ -619,6 +632,7 @@ namespace RefTab.Norma
         public static RefTable DetalhamentoPilares() => new()
         {
             Title = "Detalhamento – pilares",
+            Keywords = "pilar estribo armadura mínima máxima espaçamento",
             Reference = N + " 17.3.5.3 / 18.4",
             Accent = Accent.Blue,
             Columns = new[] { "Item", "Requisito", "Ref." },
@@ -642,6 +656,7 @@ namespace RefTab.Norma
         public static RefTable DetalhamentoLajes() => new()
         {
             Title = "Detalhamento – lajes",
+            Keywords = "laje armadura mínima negativa positiva espaçamento",
             Reference = N + " 19.3.3 / 20",
             Accent = Accent.Blue,
             Columns = new[] { "Item", "Requisito", "Ref." },

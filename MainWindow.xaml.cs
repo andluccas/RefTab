@@ -11,8 +11,10 @@ namespace RefTab
     /// </summary>
     public partial class MainWindow : Window
     {
-        private const double PreferredWidth = 800;
-        private const double PreferredHeight = 700;
+        private const double PreferredWidth = 960;
+        private const double PreferredHeight = 760;
+        private const double MinZoom = 0.8;
+        private const double MaxZoom = 1.5;
         private const double EdgeGap = 0; // a margem do RootBorder já afasta o painel da barra de tarefas
         private const double SlideOffset = 24;
         private static readonly Duration AnimationDuration = TimeSpan.FromMilliseconds(180);
@@ -23,6 +25,7 @@ namespace RefTab
         private bool _isOpen;
         private bool _isPinned;
         private bool _modalOpen;
+        private readonly Services.Settings _settings = Services.Settings.Load();
 
         private ViewModels.MainViewModel Vm => (ViewModels.MainViewModel)DataContext;
 
@@ -30,6 +33,22 @@ namespace RefTab
         {
             InitializeComponent();
             DataContext = new ViewModels.MainViewModel();
+
+            ApplyZoom(_settings.Zoom);
+            if (_settings.Aba >= 0 && _settings.Aba < Tabs.Items.Count)
+            {
+                Tabs.SelectedIndex = _settings.Aba;
+            }
+
+            // Ctrl + roda do mouse: zoom
+            PreviewMouseWheel += (_, e) =>
+            {
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    ApplyZoom(ZoomTransform.ScaleX + (e.Delta > 0 ? 0.1 : -0.1));
+                    e.Handled = true;
+                }
+            };
 
             Deactivated += (_, _) =>
             {
@@ -43,7 +62,22 @@ namespace RefTab
             {
                 if (e.Key == Key.Escape)
                 {
-                    HideFlyout();
+                    // Esc limpa a busca primeiro; depois oculta o painel.
+                    if (Vm.Buscando)
+                    {
+                        Vm.Busca = "";
+                    }
+                    else
+                    {
+                        HideFlyout();
+                    }
+
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    SearchBox.Focus();
+                    SearchBox.SelectAll();
                     e.Handled = true;
                 }
             };
@@ -194,6 +228,50 @@ namespace RefTab
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e) => HideFlyout();
+
+        // ------------------------------------------------------------------ Navegação, busca e zoom
+        private void TabItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Clicar numa seção do menu sai da busca.
+            if (Vm.Buscando)
+            {
+                Vm.Busca = "";
+            }
+        }
+
+        private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source != Tabs)
+            {
+                return; // eventos de controles internos (DataGrid etc.) também sobem até aqui
+            }
+
+            _settings.Aba = Tabs.SelectedIndex;
+            _settings.Save();
+        }
+
+        private void LimparBusca_Click(object sender, RoutedEventArgs e)
+        {
+            Vm.Busca = "";
+            SearchBox.Focus();
+        }
+
+        private void ZoomIn_Click(object sender, RoutedEventArgs e) => ApplyZoom(ZoomTransform.ScaleX + 0.1);
+
+        private void ZoomOut_Click(object sender, RoutedEventArgs e) => ApplyZoom(ZoomTransform.ScaleX - 0.1);
+
+        private void ApplyZoom(double zoom)
+        {
+            zoom = Math.Round(Math.Clamp(zoom, MinZoom, MaxZoom), 1);
+            ZoomTransform.ScaleX = zoom;
+            ZoomTransform.ScaleY = zoom;
+            ZoomLabel.Text = $"{zoom * 100:0}%";
+            if (Math.Abs(_settings.Zoom - zoom) > 0.001)
+            {
+                _settings.Zoom = zoom;
+                _settings.Save();
+            }
+        }
 
         /// <summary>Abre um diálogo sem que o painel se oculte ao perder o foco.</summary>
         private T Modal<T>(Func<T> show)

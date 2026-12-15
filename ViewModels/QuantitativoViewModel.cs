@@ -84,6 +84,9 @@ namespace RefTab.ViewModels
 
         public RefTable? Resumo { get => _resumo; private set => Set(ref _resumo, value); }
 
+        private IReadOnlyList<Kpi> _destaques = Array.Empty<Kpi>();
+        public IReadOnlyList<Kpi> Destaques { get => _destaques; private set => Set(ref _destaques, value); }
+
         /// <summary>Resumo em texto separado por tabulação (para colar no Excel).</summary>
         public string ResumoTexto => _resumoTexto;
 
@@ -181,6 +184,7 @@ namespace RefTab.ViewModels
 
             if (grupos.Count == 0)
             {
+                Destaques = Array.Empty<Kpi>();
                 Resumo = null;
                 _resumoTexto = "";
                 return;
@@ -189,6 +193,7 @@ namespace RefTab.ViewModels
             var rows = new List<RefRow>();
             var texto = new StringBuilder("Aço\tφ (mm)\tComp. (m)\tPeso (kg)\n");
             var pesoTotal = 0.0;
+            var kpis = new List<Kpi>();
             foreach (var porAco in grupos.GroupBy(g => g.Key.Aco))
             {
                 rows.Add(RefRow.Section("Resumo " + porAco.Key));
@@ -203,19 +208,23 @@ namespace RefTab.ViewModels
                 }
 
                 rows.Add(RefRow.Highlight("Total " + porAco.Key, "", "", F(pesoAco, 0)));
+                kpis.Add(new Kpi(porAco.Key, F(pesoAco, 0), "kg", $"{porAco.Count()} bitola(s)", Accent.Teal));
                 pesoTotal += pesoAco;
             }
 
             rows.Add(RefRow.Highlight("PESO TOTAL", "", "", F(pesoTotal, 0) + " kg"));
             texto.Append($"PESO TOTAL\t\t\t{F(pesoTotal, 0)}\n");
 
+            kpis.Insert(0, new Kpi("Peso total", F(pesoTotal, 0), "kg", "aço CA", Accent.Amber));
             if (TryParse(Volume, out var volume) && volume > 0)
             {
+                kpis.Add(new Kpi("Taxa", F(pesoTotal / volume, 1), "kg/m³", $"{F(volume, 2)} m³ de concreto", Accent.Rose));
                 rows.Add(RefRow.Highlight("Taxa de armadura", "", F(volume, 3) + " m³", F(pesoTotal / volume, 1) + " kg/m³"));
                 texto.Append($"Taxa (kg/m³)\t\t\t{F(pesoTotal / volume, 1)}\n");
             }
 
             _resumoTexto = texto.ToString();
+            Destaques = kpis;
             Resumo = new RefTable
             {
                 Title = "Resumo do aço",

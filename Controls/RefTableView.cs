@@ -1,13 +1,17 @@
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using RefTab.Models;
 
 namespace RefTab.Controls
 {
     /// <summary>
-    /// Renderiza um <see cref="RefTable"/> como um cartão com título, cabeçalhos (agrupados ou não),
-    /// linhas com realce ao passar o mouse e notas de rodapé.
+    /// Renderiza um <see cref="RefTable"/> como um cartão recolhível:
+    /// cabeçalho com título/referência/copiar, cabeçalhos agrupados, realce em cruz (linha × coluna)
+    /// ao passar o mouse, linha de leitura do valor apontado e notas.
+    /// Clique numa célula copia o valor.
     /// </summary>
     public sealed class RefTableView : ContentControl
     {
@@ -21,27 +25,53 @@ namespace RefTab.Controls
             set => SetValue(TableProperty, value);
         }
 
-        private static readonly FontFamily Mono = new("Consolas");
-        private static readonly Brush TextBrush = Freeze("#C8D8E8");
-        private static readonly Brush MutedBrush = Freeze("#7A8BA3");
-        private static readonly Brush RowBrush = Freeze("#141820");
-        private static readonly Brush AltRowBrush = Freeze("#1A2030");
-        private static readonly Brush HoverBrush = Freeze("#253045");
-        private static readonly Brush HighlightBrush = Freeze("#1F3A5C");
-        private static readonly Brush LineBrush = Freeze("#1E2A38");
+        /// <summary>Permite recolher o cartão clicando no título (padrão: sim).</summary>
+        public bool Collapsible { get; set; } = true;
+
+        public static readonly FontFamily UiFont = new("Segoe UI");
+        private static readonly FontFamily Glyphs = new("Segoe MDL2 Assets");
+
+        private static readonly Brush TextBrush = Freeze("#D6E2F0");
+        private static readonly Brush MutedBrush = Freeze("#8A9BB4");
+        private static readonly Brush CardBrush = Freeze("#111723");
+        private static readonly Brush CardHeaderBrush = Freeze("#161E2C");
+        private static readonly Brush RowBrush = Freeze("#121926");
+        private static readonly Brush AltRowBrush = Freeze("#17202F");
+        private static readonly Brush RowHoverBrush = Freeze("#1E2B40");
+        private static readonly Brush ColHoverBrush = Freeze("#1A3049");
+        private static readonly Brush CellHoverBrush = Freeze("#2C5D96");
+        private static readonly Brush HighlightBrush = Freeze("#1B3352");
+        private static readonly Brush LineBrush = Freeze("#202B3B");
+        private static readonly Brush NoteBrush = Freeze("#0F1520");
+
+        private readonly List<Border[]> _cells = new();
+        private readonly List<Border> _rows = new();
+        private readonly List<Brush> _rowBackgrounds = new();
+        private readonly List<string> _rowLabels = new();
+        private Border[] _headerCells = Array.Empty<Border>();
+        private string[] _columnLabels = Array.Empty<string>();
+        private TextBlock? _readout;
+        private Border? _body;
+        private TextBlock? _chevron;
+        private Brush _accent = Brushes.White;
 
         private static (Brush Accent, Brush Header, Brush Border, Brush Section) Palette(Accent accent) => accent switch
         {
-            Accent.Amber => (Freeze("#E0922E"), Freeze("#3A2000"), Freeze("#5A3500"), Freeze("#2A1A08")),
-            Accent.Teal => (Freeze("#3BCCC0"), Freeze("#0A2A2A"), Freeze("#0F3D3D"), Freeze("#0C2020")),
-            Accent.Violet => (Freeze("#A07AEA"), Freeze("#1F1038"), Freeze("#33195A"), Freeze("#1A1030")),
-            Accent.Rose => (Freeze("#F06A8A"), Freeze("#3A0D1C"), Freeze("#5A1A2E"), Freeze("#2A0F18")),
-            Accent.Green => (Freeze("#5CCB6E"), Freeze("#0D2A14"), Freeze("#1A4524"), Freeze("#0F2014")),
-            _ => (Freeze("#4A7CF8"), Freeze("#0D1B6E"), Freeze("#1A2A7A"), Freeze("#111A45"))
+            Accent.Amber => (Freeze("#F0A23B"), Freeze("#3A2508"), Freeze("#5A3A10"), Freeze("#2A1C0A")),
+            Accent.Teal => (Freeze("#3BCCC0"), Freeze("#0B2E2E"), Freeze("#12494A"), Freeze("#0C2222")),
+            Accent.Violet => (Freeze("#A98BF0"), Freeze("#22143D"), Freeze("#3A2266"), Freeze("#1B1230")),
+            Accent.Rose => (Freeze("#F2789A"), Freeze("#3D1020"), Freeze("#5E1D33"), Freeze("#2A1019")),
+            Accent.Green => (Freeze("#62D27A"), Freeze("#102E18"), Freeze("#1D4A28"), Freeze("#0F2216")),
+            _ => (Freeze("#5B8CFF"), Freeze("#13245E"), Freeze("#22357F"), Freeze("#111B42"))
         };
 
         private void Rebuild()
         {
+            _cells.Clear();
+            _rows.Clear();
+            _rowBackgrounds.Clear();
+            _rowLabels.Clear();
+
             var table = Table;
             if (table is null)
             {
@@ -50,128 +80,410 @@ namespace RefTab.Controls
             }
 
             var (accent, header, border, section) = Palette(table.Accent);
-            var root = new StackPanel { Margin = new Thickness(0, 6, 0, 8) };
+            _accent = accent;
+            var columnCount = table.Columns.Count;
+            var widths = table.Widths ?? Enumerable.Repeat(1.0, columnCount).ToArray();
+            _columnLabels = BuildColumnLabels(table);
 
-            // Title line
-            var titleGrid = new Grid { Margin = new Thickness(0, 0, 0, 4) };
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var bar = new Border { Width = 3, CornerRadius = new CornerRadius(2), Background = accent, Margin = new Thickness(0, 1, 8, 1) };
+            // ---------------------------------------------------------- title bar
+            var titleBar = new Grid();
+            titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            _chevron = new TextBlock
+            {
+                Text = "", // ChevronDown
+                FontFamily = Glyphs,
+                FontSize = 10,
+                Foreground = MutedBrush,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 10, 0),
+                Visibility = Collapsible ? Visibility.Visible : Visibility.Collapsed
+            };
             var title = new TextBlock
             {
-                Text = table.Title.ToUpperInvariant(),
+                Text = table.Title,
                 Foreground = Brushes.White,
-                FontFamily = Mono,
-                FontSize = 12,
-                FontWeight = FontWeights.Bold,
+                FontFamily = UiFont,
+                FontSize = 13.5,
+                FontWeight = FontWeights.SemiBold,
                 TextWrapping = TextWrapping.Wrap,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            Grid.SetColumn(_chevron, 0);
             Grid.SetColumn(title, 1);
-            titleGrid.Children.Add(bar);
-            titleGrid.Children.Add(title);
+            titleBar.Children.Add(_chevron);
+            titleBar.Children.Add(title);
+
             if (!string.IsNullOrEmpty(table.Reference))
             {
-                var reference = new TextBlock
+                var badge = new Border
                 {
-                    Text = table.Reference,
-                    Foreground = MutedBrush,
-                    FontFamily = Mono,
-                    FontSize = 10,
+                    Background = header,
+                    BorderBrush = border,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(9),
+                    Padding = new Thickness(8, 1, 8, 2),
                     Margin = new Thickness(8, 0, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Center
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock { Text = table.Reference, Foreground = accent, FontFamily = UiFont, FontSize = 11 }
                 };
-                Grid.SetColumn(reference, 2);
-                titleGrid.Children.Add(reference);
+                Grid.SetColumn(badge, 2);
+                titleBar.Children.Add(badge);
             }
 
-            root.Children.Add(titleGrid);
+            var copy = new Button
+            {
+                Content = "", // Copy
+                FontFamily = Glyphs,
+                FontSize = 12,
+                Foreground = MutedBrush,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Width = 28,
+                Height = 24,
+                Margin = new Thickness(6, 0, 0, 0),
+                Cursor = Cursors.Hand,
+                ToolTip = "Copiar tabela (colar no Excel)",
+                Template = FlatButtonTemplate()
+            };
+            copy.Click += (_, e) =>
+            {
+                CopyToClipboard(ToTsv(table));
+                ShowReadout("Tabela copiada — cole no Excel ou no Word.");
+                e.Handled = true;
+            };
+            Grid.SetColumn(copy, 4);
+            titleBar.Children.Add(copy);
 
-            // Card
+            var titleBorder = new Border
+            {
+                Background = CardHeaderBrush,
+                Padding = new Thickness(12, 8, 8, 8),
+                Cursor = Collapsible ? Cursors.Hand : null,
+                Child = titleBar
+            };
+            if (Collapsible)
+            {
+                titleBorder.MouseLeftButtonUp += (_, _) => ToggleBody();
+            }
+
+            // ---------------------------------------------------------- table rows
             var rows = new StackPanel();
-            var columnCount = table.Columns.Count;
-            var widths = table.Widths ?? Enumerable.Repeat(1.0, columnCount).ToArray();
-
             if (table.Groups is { Count: > 0 })
             {
-                var groupCells = new List<(string, int)>();
-                foreach (var g in table.Groups)
-                {
-                    groupCells.Add((g.Text, g.Span));
-                }
-
-                rows.Children.Add(BuildRow(groupCells, widths, header, border, isHeader: true, table.LeftAligned));
+                rows.Children.Add(BuildHeaderRow(table.Groups.Select(g => (g.Text, g.Span)).ToList(), widths, header, border, out _));
             }
 
-            rows.Children.Add(BuildRow(table.Columns.Select(c => (c, 1)).ToList(), widths, header, border, isHeader: true, table.LeftAligned));
+            rows.Children.Add(BuildHeaderRow(table.Columns.Select(c => (c, 1)).ToList(), widths, header, border, out var headerCells));
+            _headerCells = headerCells;
 
-            var index = 0;
+            var stripe = 0;
             foreach (var row in table.Rows)
             {
                 if (row.IsSection)
                 {
                     rows.Children.Add(BuildSection(row.Cells[0], section, accent));
-                    index = 0;
+                    stripe = 0;
                     continue;
                 }
 
-                var background = row.IsHighlight ? HighlightBrush : index % 2 == 0 ? RowBrush : AltRowBrush;
-                rows.Children.Add(BuildRow(row.Cells.Select(c => (c, 1)).ToList(), widths, background, LineBrush, isHeader: false, table.LeftAligned));
-                index++;
+                var background = row.IsHighlight ? HighlightBrush : stripe % 2 == 0 ? RowBrush : AltRowBrush;
+                rows.Children.Add(BuildDataRow(row, widths, background, table.LeftAligned, row.IsHighlight));
+                stripe++;
             }
 
-            var card = new Border
+            // ---------------------------------------------------------- readout + notes
+            _readout = new TextBlock
             {
-                BorderBrush = border,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                ClipToBounds = true,
-                Child = rows
+                Text = "Passe o mouse sobre um valor para ler linha × coluna · clique para copiar",
+                Foreground = MutedBrush,
+                FontFamily = UiFont,
+                FontSize = 11.5,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = new Thickness(12, 6, 12, 6)
             };
-            root.Children.Add(card);
+
+            var bodyPanel = new StackPanel();
+            bodyPanel.Children.Add(rows);
+            bodyPanel.Children.Add(new Border
+            {
+                Background = NoteBrush,
+                BorderBrush = LineBrush,
+                BorderThickness = new Thickness(0, 1, 0, 0),
+                Child = _readout
+            });
 
             if (!string.IsNullOrEmpty(table.Notes))
             {
-                root.Children.Add(new TextBlock
+                var notes = new Grid { Margin = new Thickness(12, 8, 12, 10) };
+                notes.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                notes.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                var icon = new TextBlock
+                {
+                    Text = "", // Info
+                    FontFamily = Glyphs,
+                    FontSize = 12,
+                    Foreground = accent,
+                    Margin = new Thickness(0, 2, 8, 0)
+                };
+                var text = new TextBlock
                 {
                     Text = table.Notes,
                     Foreground = MutedBrush,
-                    FontFamily = Mono,
-                    FontSize = 10.5,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(2, 4, 2, 0)
-                });
+                    FontFamily = UiFont,
+                    FontSize = 11.5,
+                    LineHeight = 17,
+                    TextWrapping = TextWrapping.Wrap
+                };
+                Grid.SetColumn(text, 1);
+                notes.Children.Add(icon);
+                notes.Children.Add(text);
+                bodyPanel.Children.Add(new Border { Background = NoteBrush, Child = notes });
             }
 
-            Content = root;
+            _body = new Border { Child = bodyPanel };
+
+            var cardContent = new StackPanel();
+            cardContent.Children.Add(titleBorder);
+            cardContent.Children.Add(_body);
+
+            var card = new Border
+            {
+                Background = CardBrush,
+                BorderBrush = border,
+                BorderThickness = new Thickness(1, 1, 1, 1),
+                CornerRadius = new CornerRadius(8),
+                ClipToBounds = true,
+                Child = cardContent
+            };
+
+            // accent strip on the left of the card
+            var outer = new Grid { Margin = new Thickness(0, 6, 0, 10) };
+            outer.Children.Add(card);
+            outer.Children.Add(new Border
+            {
+                Width = 4,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Background = accent,
+                CornerRadius = new CornerRadius(8, 0, 0, 8)
+            });
+
+            Content = outer;
         }
 
-        private static Border BuildSection(string text, Brush background, Brush accent)
+        private void ToggleBody()
         {
+            if (_body is null || _chevron is null)
+            {
+                return;
+            }
+
+            var collapse = _body.Visibility == Visibility.Visible;
+            _body.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
+            _chevron.Text = collapse ? "" : ""; // ChevronRight / ChevronDown
+        }
+
+        private static string[] BuildColumnLabels(RefTable table)
+        {
+            var labels = table.Columns.Select(c => c).ToArray();
+            if (table.Groups is not { Count: > 0 })
+            {
+                return labels;
+            }
+
+            var column = 0;
+            foreach (var group in table.Groups)
+            {
+                for (var i = 0; i < group.Span && column < labels.Length; i++, column++)
+                {
+                    if (string.IsNullOrWhiteSpace(group.Text))
+                    {
+                        continue;
+                    }
+
+                    labels[column] = string.IsNullOrWhiteSpace(labels[column]) ? group.Text : $"{group.Text} · {labels[column]}";
+                }
+            }
+
+            return labels;
+        }
+
+        private Border BuildHeaderRow(IReadOnlyList<(string Text, int Span)> cells, IReadOnlyList<double> widths, Brush background, Brush line, out Border[] perColumn)
+        {
+            var grid = NewGrid(widths);
+            perColumn = new Border[widths.Count];
+            var column = 0;
+            foreach (var (text, rawSpan) in cells)
+            {
+                if (column >= widths.Count)
+                {
+                    break;
+                }
+
+                var span = Math.Max(1, Math.Min(rawSpan, widths.Count - column));
+                var isLast = column + span >= widths.Count;
+                var cell = new Border
+                {
+                    BorderBrush = line,
+                    BorderThickness = new Thickness(0, 0, isLast ? 0 : 1, 0),
+                    Padding = new Thickness(6, 6, 6, 6),
+                    Child = new TextBlock
+                    {
+                        Text = text,
+                        Foreground = Brushes.White,
+                        FontFamily = UiFont,
+                        FontSize = 12,
+                        FontWeight = FontWeights.SemiBold,
+                        TextWrapping = TextWrapping.Wrap,
+                        TextAlignment = TextAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                };
+                Grid.SetColumn(cell, column);
+                Grid.SetColumnSpan(cell, span);
+                grid.Children.Add(cell);
+                for (var i = column; i < column + span; i++)
+                {
+                    perColumn[i] = cell;
+                }
+
+                column += span;
+            }
+
             return new Border
             {
                 Background = background,
-                Padding = new Thickness(8, 4, 8, 4),
-                Child = new TextBlock
-                {
-                    Text = text,
-                    Foreground = accent,
-                    FontFamily = Mono,
-                    FontSize = 11.5,
-                    FontWeight = FontWeights.Bold,
-                    TextWrapping = TextWrapping.Wrap
-                }
+                BorderBrush = line,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Child = grid
             };
         }
 
-        private static Border BuildRow(
-            IReadOnlyList<(string Text, int Span)> cells,
-            IReadOnlyList<double> widths,
-            Brush background,
-            Brush line,
-            bool isHeader,
-            bool leftAligned)
+        private Border BuildDataRow(RefRow row, IReadOnlyList<double> widths, Brush background, bool leftAligned, bool highlight)
+        {
+            var grid = NewGrid(widths);
+            var rowIndex = _rows.Count;
+            var cells = new Border[widths.Count];
+            for (var c = 0; c < widths.Count; c++)
+            {
+                var text = c < row.Cells.Count ? row.Cells[c] : "";
+                var isFirst = c == 0;
+                var cell = new Border
+                {
+                    BorderBrush = LineBrush,
+                    BorderThickness = new Thickness(0, 0, c == widths.Count - 1 ? 0 : 1, 0),
+                    Padding = new Thickness(8, 5, 8, 5),
+                    Background = Brushes.Transparent,
+                    Cursor = Cursors.Hand,
+                    Child = new TextBlock
+                    {
+                        Text = text,
+                        Foreground = isFirst || highlight ? Brushes.White : TextBrush,
+                        FontFamily = UiFont,
+                        FontSize = 12.5,
+                        FontWeight = isFirst || highlight ? FontWeights.SemiBold : FontWeights.Normal,
+                        TextWrapping = TextWrapping.Wrap,
+                        TextAlignment = leftAligned ? TextAlignment.Left : TextAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                };
+
+                var col = c;
+                cell.MouseEnter += (_, _) => Hover(rowIndex, col, leftAligned);
+                cell.MouseLeave += (_, _) => Unhover(rowIndex, col);
+                cell.MouseLeftButtonUp += (_, _) =>
+                {
+                    if (!string.IsNullOrWhiteSpace(text))
+                    {
+                        CopyToClipboard(text);
+                        ShowReadout($"Copiado: {text}");
+                    }
+                };
+
+                Grid.SetColumn(cell, c);
+                grid.Children.Add(cell);
+                cells[c] = cell;
+            }
+
+            var rowBorder = new Border
+            {
+                Background = background,
+                BorderBrush = LineBrush,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Child = grid
+            };
+
+            _rows.Add(rowBorder);
+            _rowBackgrounds.Add(background);
+            _rowLabels.Add(row.Cells.Count > 0 ? row.Cells[0] : "");
+            _cells.Add(cells);
+            return rowBorder;
+        }
+
+        private void Hover(int row, int column, bool leftAligned)
+        {
+            _rows[row].Background = RowHoverBrush;
+
+            // Column highlight is only useful for numeric lookup tables.
+            if (!leftAligned && column > 0)
+            {
+                foreach (var r in _cells)
+                {
+                    r[column].Background = ColHoverBrush;
+                }
+
+                _cells[row][column].Background = CellHoverBrush;
+                if (column < _headerCells.Length && _headerCells[column] is { } h)
+                {
+                    h.Background = _accent;
+                }
+            }
+
+            var value = ((TextBlock)_cells[row][column].Child).Text;
+            if (column == 0)
+            {
+                ShowReadout(value);
+            }
+            else
+            {
+                var colLabel = column < _columnLabels.Length ? _columnLabels[column] : "";
+                ShowReadout($"{_rowLabels[row]}  ×  {colLabel}   →   {value}");
+            }
+        }
+
+        private void Unhover(int row, int column)
+        {
+            _rows[row].Background = _rowBackgrounds[row];
+            if (column > 0)
+            {
+                foreach (var r in _cells)
+                {
+                    r[column].Background = Brushes.Transparent;
+                }
+
+                if (column < _headerCells.Length && _headerCells[column] is { } h)
+                {
+                    h.Background = Brushes.Transparent;
+                }
+            }
+        }
+
+        private void ShowReadout(string text)
+        {
+            if (_readout is null)
+            {
+                return;
+            }
+
+            _readout.Text = text;
+            _readout.Foreground = Brushes.White;
+        }
+
+        private static Grid NewGrid(IReadOnlyList<double> widths)
         {
             var grid = new Grid();
             foreach (var w in widths)
@@ -179,52 +491,66 @@ namespace RefTab.Controls
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) });
             }
 
-            var column = 0;
-            for (var i = 0; i < cells.Count && column < widths.Count; i++)
-            {
-                var (text, span) = cells[i];
-                span = Math.Max(1, Math.Min(span, widths.Count - column));
-                var isLast = column + span >= widths.Count;
-                var alignLeft = leftAligned && !isHeader;
+            return grid;
+        }
 
-                var cell = new Border
-                {
-                    BorderBrush = line,
-                    BorderThickness = new Thickness(0, 0, isLast ? 0 : 1, 0),
-                    Padding = new Thickness(6, isHeader ? 5 : 4, 6, isHeader ? 5 : 4),
-                    Child = new TextBlock
-                    {
-                        Text = text,
-                        Foreground = isHeader ? Brushes.White : column == 0 ? Brushes.White : TextBrush,
-                        FontFamily = Mono,
-                        FontSize = 12,
-                        FontWeight = isHeader || column == 0 ? FontWeights.SemiBold : FontWeights.Normal,
-                        TextWrapping = TextWrapping.Wrap,
-                        TextAlignment = alignLeft ? TextAlignment.Left : TextAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    }
-                };
-                Grid.SetColumn(cell, column);
-                Grid.SetColumnSpan(cell, span);
-                grid.Children.Add(cell);
-                column += span;
+        private static Border BuildSection(string text, Brush background, Brush accent) => new()
+        {
+            Background = background,
+            Padding = new Thickness(12, 5, 8, 5),
+            BorderBrush = LineBrush,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = new TextBlock
+            {
+                Text = text,
+                Foreground = accent,
+                FontFamily = UiFont,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap
+            }
+        };
+
+        public static string ToTsv(RefTable table)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine(table.Title + (string.IsNullOrEmpty(table.Reference) ? "" : $" ({table.Reference})"));
+            sb.AppendLine(string.Join('\t', BuildColumnLabels(table)));
+            foreach (var row in table.Rows)
+            {
+                sb.AppendLine(string.Join('\t', row.Cells));
             }
 
-            var rowBorder = new Border
-            {
-                Background = background,
-                BorderBrush = line,
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Child = grid
-            };
+            return sb.ToString();
+        }
 
-            if (!isHeader)
+        private static void CopyToClipboard(string text)
+        {
+            try
             {
-                rowBorder.MouseEnter += (_, _) => rowBorder.Background = HoverBrush;
-                rowBorder.MouseLeave += (_, _) => rowBorder.Background = background;
+                Clipboard.SetText(text);
             }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // área de transferência ocupada por outro programa; ignora
+            }
+        }
 
-            return rowBorder;
+        private static ControlTemplate FlatButtonTemplate()
+        {
+            var template = new ControlTemplate(typeof(Button));
+            var border = new FrameworkElementFactory(typeof(Border), "Bd");
+            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+            border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+            presenter.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            presenter.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+            border.AppendChild(presenter);
+            template.VisualTree = border;
+            var hover = new Trigger { Property = IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, Freeze("#2A3550"), "Bd"));
+            template.Triggers.Add(hover);
+            return template;
         }
 
         private static Brush Freeze(string hex)

@@ -43,7 +43,27 @@ namespace RefTab.Models
 
         public string? Notes { get; init; }
 
+        /// <summary>Termos extras para a busca global (não aparecem na tela).</summary>
+        public string? Keywords { get; init; }
+
         /// <summary>Alinha o texto das células à esquerda (útil para tabelas descritivas).</summary>
         public bool LeftAligned { get; init; }
+    }
+}
+
+namespace RefTab.Models
+{
+    /// <summary>Resultado em destaque (número grande) exibido nas calculadoras.</summary>
+    public sealed record Kpi(string Label, string Value, string Unit, string Detail, Accent Accent = Accent.Amber)
+    {
+        public string AccentHex => Accent switch
+        {
+            Accent.Amber => "#F0A23B",
+            Accent.Teal => "#3BCCC0",
+            Accent.Violet => "#A98BF0",
+            Accent.Rose => "#F2789A",
+            Accent.Green => "#62D27A",
+            _ => "#5B8CFF"
+        };
     }
 }
