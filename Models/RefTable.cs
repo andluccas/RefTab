@@ -58,12 +58,12 @@ namespace RefTab.Models
     {
         public string AccentHex => Accent switch
         {
-            Accent.Amber => "#F0A23B",
-            Accent.Teal => "#3BCCC0",
-            Accent.Violet => "#A98BF0",
-            Accent.Rose => "#F2789A",
-            Accent.Green => "#62D27A",
-            _ => "#5B8CFF"
+            Accent.Amber => "#B86E00",
+            Accent.Teal => "#16857D",
+            Accent.Violet => "#6B4FBF",
+            Accent.Rose => "#B83A62",
+            Accent.Green => "#2B8443",
+            _ => "#2E75B6"
         };
     }
 }

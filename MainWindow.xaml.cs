@@ -11,8 +11,11 @@ namespace RefTab
     /// </summary>
     public partial class MainWindow : Window
     {
-        private const double PreferredWidth = 960;
-        private const double PreferredHeight = 760;
+        private const double PreferredWidth = 1000;
+        private const double PreferredHeight = 780;
+
+        /// <summary>Zoom compartilhado (recurso "Zoom" do XAML) aplicado ao conteúdo das seções e à busca.</summary>
+        private System.Windows.Media.ScaleTransform ZoomTransform => (System.Windows.Media.ScaleTransform)Resources["Zoom"];
         private const double MinZoom = 0.8;
         private const double MaxZoom = 1.5;
         private const double EdgeGap = 0; // a margem do RootBorder já afasta o painel da barra de tarefas

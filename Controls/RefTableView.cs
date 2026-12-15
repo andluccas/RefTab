@@ -31,18 +31,24 @@ namespace RefTab.Controls
         public static readonly FontFamily UiFont = new("Segoe UI");
         private static readonly FontFamily Glyphs = new("Segoe MDL2 Assets");
 
-        private static readonly Brush TextBrush = Freeze("#D6E2F0");
-        private static readonly Brush MutedBrush = Freeze("#8A9BB4");
-        private static readonly Brush CardBrush = Freeze("#111723");
-        private static readonly Brush CardHeaderBrush = Freeze("#161E2C");
-        private static readonly Brush RowBrush = Freeze("#121926");
-        private static readonly Brush AltRowBrush = Freeze("#17202F");
-        private static readonly Brush RowHoverBrush = Freeze("#1E2B40");
-        private static readonly Brush ColHoverBrush = Freeze("#1A3049");
-        private static readonly Brush CellHoverBrush = Freeze("#2C5D96");
-        private static readonly Brush HighlightBrush = Freeze("#1B3352");
-        private static readonly Brush LineBrush = Freeze("#202B3B");
-        private static readonly Brush NoteBrush = Freeze("#0F1520");
+        // Paleta clara no padrão visual do Deck Builder
+        private static readonly Brush TextBrush = Freeze("#1E2A36");
+        private static readonly Brush TitleBrush = Freeze("#14324F");
+        private static readonly Brush MutedBrush = Freeze("#5B6B7C");
+        private static readonly Brush CardBrush = Brushes.White;
+        private static readonly Brush CardHeaderBrush = Brushes.White;
+        private static readonly Brush CardBorderBrush = Freeze("#DDE3EA");
+        private static readonly Brush RowBrush = Brushes.White;
+        private static readonly Brush AltRowBrush = Freeze("#F7F9FB");
+        private static readonly Brush RowHoverBrush = Freeze("#EAF2FB");
+        private static readonly Brush ColHoverBrush = Freeze("#EEF5FC");
+        private static readonly Brush CellHoverBrush = Freeze("#CFE3F7");
+        private static readonly Brush HighlightBrush = Freeze("#E3EEF9");
+        private static readonly Brush LineBrush = Freeze("#E8ECF0");
+        private static readonly Brush ReadoutBrush = Freeze("#F7F9FB");
+        private static readonly Brush NoteBrush = Freeze("#EEF5FC");
+        private static readonly Brush NoteBorderBrush = Freeze("#9CC3E6");
+        private static readonly Brush NoteTextBrush = Freeze("#29435C");
 
         private readonly List<Border[]> _cells = new();
         private readonly List<Border> _rows = new();
@@ -57,12 +63,12 @@ namespace RefTab.Controls
 
         private static (Brush Accent, Brush Header, Brush Border, Brush Section) Palette(Accent accent) => accent switch
         {
-            Accent.Amber => (Freeze("#F0A23B"), Freeze("#3A2508"), Freeze("#5A3A10"), Freeze("#2A1C0A")),
-            Accent.Teal => (Freeze("#3BCCC0"), Freeze("#0B2E2E"), Freeze("#12494A"), Freeze("#0C2222")),
-            Accent.Violet => (Freeze("#A98BF0"), Freeze("#22143D"), Freeze("#3A2266"), Freeze("#1B1230")),
-            Accent.Rose => (Freeze("#F2789A"), Freeze("#3D1020"), Freeze("#5E1D33"), Freeze("#2A1019")),
-            Accent.Green => (Freeze("#62D27A"), Freeze("#102E18"), Freeze("#1D4A28"), Freeze("#0F2216")),
-            _ => (Freeze("#5B8CFF"), Freeze("#13245E"), Freeze("#22357F"), Freeze("#111B42"))
+            Accent.Amber => (Freeze("#B86E00"), Freeze("#6B4306"), Freeze("#E9C58C"), Freeze("#FDF3E3")),
+            Accent.Teal => (Freeze("#16857D"), Freeze("#0F4F4B"), Freeze("#9ED3CE"), Freeze("#E6F5F4")),
+            Accent.Violet => (Freeze("#6B4FBF"), Freeze("#3D2B73"), Freeze("#C6B8EA"), Freeze("#F1ECFA")),
+            Accent.Rose => (Freeze("#B83A62"), Freeze("#6E1F38"), Freeze("#E8B3C4"), Freeze("#FBEAF0")),
+            Accent.Green => (Freeze("#2B8443"), Freeze("#1C5A2D"), Freeze("#A9D8B6"), Freeze("#E7F5EB")),
+            _ => (Freeze("#2E75B6"), Freeze("#1B3A5C"), Freeze("#9CC3E6"), Freeze("#EEF5FC"))
         };
 
         private void Rebuild()
@@ -106,7 +112,7 @@ namespace RefTab.Controls
             var title = new TextBlock
             {
                 Text = table.Title,
-                Foreground = Brushes.White,
+                Foreground = TitleBrush,
                 FontFamily = UiFont,
                 FontSize = 13.5,
                 FontWeight = FontWeights.SemiBold,
@@ -122,7 +128,7 @@ namespace RefTab.Controls
             {
                 var badge = new Border
                 {
-                    Background = header,
+                    Background = section,
                     BorderBrush = border,
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(9),
@@ -162,7 +168,9 @@ namespace RefTab.Controls
             var titleBorder = new Border
             {
                 Background = CardHeaderBrush,
-                Padding = new Thickness(12, 8, 8, 8),
+                BorderBrush = LineBrush,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Padding = new Thickness(14, 9, 8, 9),
                 Cursor = Collapsible ? Cursors.Hand : null,
                 Child = titleBar
             };
@@ -211,7 +219,7 @@ namespace RefTab.Controls
             bodyPanel.Children.Add(rows);
             bodyPanel.Children.Add(new Border
             {
-                Background = NoteBrush,
+                Background = ReadoutBrush,
                 BorderBrush = LineBrush,
                 BorderThickness = new Thickness(0, 1, 0, 0),
                 Child = _readout
@@ -219,7 +227,7 @@ namespace RefTab.Controls
 
             if (!string.IsNullOrEmpty(table.Notes))
             {
-                var notes = new Grid { Margin = new Thickness(12, 8, 12, 10) };
+                var notes = new Grid { Margin = new Thickness(10, 8, 12, 9) };
                 notes.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 notes.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var icon = new TextBlock
@@ -233,16 +241,24 @@ namespace RefTab.Controls
                 var text = new TextBlock
                 {
                     Text = table.Notes,
-                    Foreground = MutedBrush,
+                    Foreground = NoteTextBrush,
                     FontFamily = UiFont,
                     FontSize = 11.5,
-                    LineHeight = 17,
+                    LineHeight = 18,
                     TextWrapping = TextWrapping.Wrap
                 };
                 Grid.SetColumn(text, 1);
                 notes.Children.Add(icon);
                 notes.Children.Add(text);
-                bodyPanel.Children.Add(new Border { Background = NoteBrush, Child = notes });
+                bodyPanel.Children.Add(new Border
+                {
+                    Background = NoteBrush,
+                    BorderBrush = NoteBorderBrush,
+                    BorderThickness = new Thickness(3, 0, 0, 0),
+                    Margin = new Thickness(12, 4, 12, 12),
+                    CornerRadius = new CornerRadius(0, 4, 4, 0),
+                    Child = notes
+                });
             }
 
             _body = new Border { Child = bodyPanel };
@@ -254,22 +270,22 @@ namespace RefTab.Controls
             var card = new Border
             {
                 Background = CardBrush,
-                BorderBrush = border,
+                BorderBrush = CardBorderBrush,
                 BorderThickness = new Thickness(1, 1, 1, 1),
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(10),
                 ClipToBounds = true,
                 Child = cardContent
             };
 
             // accent strip on the left of the card
-            var outer = new Grid { Margin = new Thickness(0, 6, 0, 10) };
+            var outer = new Grid { Margin = new Thickness(0, 6, 0, 12) };
             outer.Children.Add(card);
             outer.Children.Add(new Border
             {
                 Width = 4,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Background = accent,
-                CornerRadius = new CornerRadius(8, 0, 0, 8)
+                CornerRadius = new CornerRadius(10, 0, 0, 10)
             });
 
             Content = outer;
@@ -382,7 +398,7 @@ namespace RefTab.Controls
                     Child = new TextBlock
                     {
                         Text = text,
-                        Foreground = isFirst || highlight ? Brushes.White : TextBrush,
+                        Foreground = isFirst || highlight ? TitleBrush : TextBrush,
                         FontFamily = UiFont,
                         FontSize = 12.5,
                         FontWeight = isFirst || highlight ? FontWeights.SemiBold : FontWeights.Normal,
@@ -480,7 +496,7 @@ namespace RefTab.Controls
             }
 
             _readout.Text = text;
-            _readout.Foreground = Brushes.White;
+            _readout.Foreground = TitleBrush;
         }
 
         private static Grid NewGrid(IReadOnlyList<double> widths)
@@ -548,7 +564,7 @@ namespace RefTab.Controls
             border.AppendChild(presenter);
             template.VisualTree = border;
             var hover = new Trigger { Property = IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, Freeze("#2A3550"), "Bd"));
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, Freeze("#EAF2FB"), "Bd"));
             template.Triggers.Add(hover);
             return template;
         }

@@ -6,8 +6,8 @@
         xmlns:c="clr-namespace:RefTab.Controls"
         mc:Ignorable="d"
         Title="RefTab"
-        Width="960"
-        Height="760"
+        Width="1000"
+        Height="780"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -16,19 +16,40 @@
         ShowActivated="True"
         Topmost="True"
         FontFamily="Segoe UI"
+        FontSize="12.5"
+        UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
 
+    <!-- Tema visual copiado do Deck Builder:
+         Primária #1B3A5C · Acento #2E75B6 · Fundo #F2F4F7 · Borda #DDE3EA · Texto sec. #5B6B7C · Título #14324F -->
     <Window.Resources>
         <c:EqualsConverter x:Key="Eq"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Zoom compartilhado pelo conteúdo das seções e pelos resultados da busca -->
+        <ScaleTransform x:Key="Zoom" ScaleX="1" ScaleY="1"/>
 
         <DataTemplate x:Key="TableTemplate">
             <c:RefTableView Table="{Binding}"/>
         </DataTemplate>
 
-        <!-- Slim scrollbar -->
+        <ItemsPanelTemplate x:Key="WrapItems">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#1B3A5C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- Barra de rolagem discreta -->
         <Style x:Key="SlimScrollBar" TargetType="ScrollBar">
-            <Setter Property="Width" Value="6"/>
-            <Setter Property="MinWidth" Value="6"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -39,7 +60,12 @@
                                     <Thumb>
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border Background="#2A4070" CornerRadius="3"/>
+                                                <Border x:Name="T" Background="#C9D2DC" CornerRadius="4" Margin="1,0"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="T" Property="Background" Value="#8DB3D9"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -54,41 +80,49 @@
         <Style x:Key="PageScroll" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="Padding" Value="18,4,14,16"/>
+            <Setter Property="Padding" Value="0,2,8,8"/>
         </Style>
 
-        <!-- Sidebar navigation (TabControl com abas à esquerda) -->
+        <!-- Menu lateral: item de navegação (estilo "Nav" do Deck Builder) -->
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#9AAAC2"/>
+            <Setter Property="Foreground" Value="#BFD0E0"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
             <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TabItem_PreviewMouseLeftButtonDown"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Grid Margin="8,1,8,1">
-                            <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="10,8,10,8">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15"
-                                               Width="22" VerticalAlignment="Center" Foreground="#6F82A0"/>
-                                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                </StackPanel>
+                        <Grid Margin="0,1">
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Margin="8,0" Padding="12,7">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="Circ" Width="26" Height="26" CornerRadius="13" BorderThickness="1.5" BorderBrush="#6F93B8"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <ContentPresenter ContentSource="Header" TextBlock.FontSize="13.5" TextBlock.FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding (c:Nav.Subtitle), RelativeSource={RelativeSource TemplatedParent}}"
+                                                   FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border x:Name="Indicator" Width="3" Height="18" CornerRadius="2" Background="#5B8CFF"
-                                    HorizontalAlignment="Left" Visibility="Collapsed"/>
+                            <Border x:Name="Bar" Width="4" HorizontalAlignment="Left" CornerRadius="2" Margin="8,8,0,8" Background="Transparent"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#18212F"/>
-                                <Setter Property="Foreground" Value="#E8F0FA"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#24476B"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1C2B44"/>
-                                <Setter TargetName="Icon" Property="Foreground" Value="#5B8CFF"/>
-                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2B5683"/>
+                                <Setter TargetName="Bar" Property="Background" Value="#62B2FF"/>
+                                <Setter TargetName="Circ" Property="Background" Value="#62B2FF"/>
+                                <Setter TargetName="Circ" Property="BorderBrush" Value="#62B2FF"/>
                                 <Setter Property="Foreground" Value="White"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -96,37 +130,39 @@
             </Setter>
         </Style>
 
+        <!-- Lateral azul-marinho + cartão branco com o conteúdo da seção -->
         <Style TargetType="TabControl">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="236"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#0B1018" BorderBrush="#1C2535" BorderThickness="0,0,1,0" CornerRadius="0,0,0,10">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Bottom" Margin="18,8,12,14">
-                                        <TextBlock Text="ABNT NBR 6118:2026" Foreground="#F0A23B" FontSize="11" FontWeight="SemiBold"/>
-                                        <TextBlock Text="Valores para consulta rápida. Confira sempre a norma." Foreground="#5E6E86" FontSize="10.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <TextBlock DockPanel.Dock="Top" Text="SEÇÕES" Foreground="#5E6E86" FontSize="10.5" FontWeight="SemiBold" Margin="20,12,0,6"/>
-                                    <StackPanel IsItemsHost="True"/>
-                                </DockPanel>
-                            </Border>
-                            <Grid Grid.Column="1">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Margin="18,12,18,4">
-                                    <TextBlock Text="{Binding SelectedItem.Header, RelativeSource={RelativeSource TemplatedParent}}"
-                                               Foreground="White" FontSize="20" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding SelectedItem.ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
-                                               Foreground="#8A9BB4" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0">
+                                <StackPanel IsItemsHost="True"/>
+                            </ScrollViewer>
+
+                            <!-- Cartão (Cartao() do Deck Builder: branco, cantos 10, sombra leve) -->
+                            <Grid Grid.Column="1" Margin="14,4,14,10">
+                                <Border Background="White" CornerRadius="10">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="Black"/>
+                                    </Border.Effect>
+                                </Border>
+                                <Border Background="White" CornerRadius="10" BorderBrush="#DDE3EA" BorderThickness="1" Padding="22,16,14,4">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="0,0,8,8">
+                                            <TextBlock Text="{Binding SelectedItem.Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Foreground="#14324F" FontSize="20" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding SelectedItem.ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Foreground="#5B6B7C" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <Border Height="1" Background="#DDE3EA" Margin="0,12,0,0"/>
+                                        </StackPanel>
+                                        <ContentPresenter ContentSource="SelectedContent" LayoutTransform="{StaticResource Zoom}"/>
+                                    </DockPanel>
+                                </Border>
                             </Grid>
                         </Grid>
                     </ControlTemplate>
@@ -136,37 +172,32 @@
 
         <!-- Resultado em destaque (KPI) -->
         <DataTemplate x:Key="KpiTemplate">
-            <Border Width="158" Margin="0,0,8,8" Padding="12,8,12,10" CornerRadius="8" Background="#0F1622" BorderBrush="#26324A" BorderThickness="1">
+            <Border Width="160" Margin="0,0,8,8" Padding="12,8,12,10" CornerRadius="8" Background="White" BorderBrush="#DDE3EA" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="{Binding Label}" Foreground="#9AAAC2" FontSize="11.5"/>
+                    <TextBlock Text="{Binding Label}" Foreground="#5B6B7C" FontSize="11.5"/>
                     <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                         <TextBlock Text="{Binding Value}" Foreground="{Binding AccentHex}" FontSize="26" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Unit}" Foreground="#9AAAC2" FontSize="12" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
+                        <TextBlock Text="{Binding Unit}" Foreground="#5B6B7C" FontSize="12" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding Detail}" Foreground="#6F82A0" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="#8A97A5" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Border>
         </DataTemplate>
 
-        <ItemsPanelTemplate x:Key="WrapItems">
-            <WrapPanel/>
-        </ItemsPanelTemplate>
-
         <Style x:Key="SearchBox" TargetType="TextBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="#0B1018" BorderBrush="#2A3550" BorderThickness="1" CornerRadius="16" Padding="12,5,10,5">
+                        <Border x:Name="Bd" Background="White" BorderBrush="#C9D2DC" BorderThickness="1" CornerRadius="6" Padding="10,6,10,6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#6F82A0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Buscar tabela… (ex.: cobrimento, ancoragem, ψ2)" Foreground="#5E6E86"
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#7A8896" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Buscar tabela… (ex.: cobrimento, ancoragem, ψ2)" Foreground="#8A97A5"
                                            VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
                                 <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center"/>
                             </Grid>
@@ -175,8 +206,12 @@
                             <Trigger Property="Text" Value="">
                                 <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
                             </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                            </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5B8CFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#F7FBFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -184,28 +219,27 @@
             </Setter>
         </Style>
 
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-
-        <!-- Option chips -->
+        <!-- Opções (aço, aderência, agregado…) -->
         <Style x:Key="Chip" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#C8D8E8"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Margin" Value="0,0,4,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Padding="8,3" CornerRadius="10" Background="#141820" BorderBrush="#2A3550" BorderThickness="1">
+                        <Border x:Name="Bd" Padding="10,4" CornerRadius="6" Background="White" BorderBrush="#C9D2DC" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1A2438"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1F3A5C"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A7CF8"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2E75B6"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -214,28 +248,34 @@
             </Setter>
         </Style>
 
+        <!-- Campo de texto (TextBox do Deck Builder) -->
         <Style x:Key="Field" TargetType="TextBox">
-            <Setter Property="Background" Value="#0D1117"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CaretBrush" Value="White"/>
-            <Setter Property="BorderBrush" Value="#2A3550"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="BorderBrush" Value="#C9D2DC"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="4,2"/>
-            <Setter Property="Width" Value="70"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Width" Value="76"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                            </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A7CF8"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#F7FBFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -244,40 +284,43 @@
         </Style>
 
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#8FA3BF"/>
+            <Setter Property="Foreground" Value="#2A3A4A"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,0,0,3"/>
         </Style>
 
+        <!-- Bloco da calculadora: caixa de informação azul-clara do Deck Builder -->
         <Style x:Key="CalcCard" TargetType="Border">
-            <Setter Property="Background" Value="#101826"/>
-            <Setter Property="BorderBrush" Value="#2B3D5E"/>
+            <Setter Property="Background" Value="#F7F9FB"/>
+            <Setter Property="BorderBrush" Value="#DDE3EA"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="12,8,12,8"/>
-            <Setter Property="Margin" Value="0,10,0,6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,4,16,10"/>
+            <Setter Property="Margin" Value="0,8,0,8"/>
         </Style>
 
+        <!-- Cabeçalho de seção: MAIÚSCULAS, 11,5 SemiBold, cor de acento -->
         <Style x:Key="CalcTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#F0A23B"/>
+            <Setter Property="Foreground" Value="#2E75B6"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,10,0,8"/>
         </Style>
 
-        <!-- Editable grids (quantitativo / renomeador) -->
+        <!-- Tabelas editáveis (quantitativo / renomeador): DataGrid do Deck Builder -->
         <Style x:Key="EditGrid" TargetType="DataGrid">
-            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Background" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#C8D8E8"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="RowBackground" Value="#141820"/>
-            <Setter Property="AlternatingRowBackground" Value="#1A2030"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#1E2A38"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#F7F9FB"/>
+            <Setter Property="GridLinesVisibility" Value="All"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#E8ECF0"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#E8ECF0"/>
             <Setter Property="RowHeight" Value="24"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserResizeRows" Value="False"/>
@@ -290,11 +333,11 @@
             <Setter Property="ColumnHeaderStyle">
                 <Setter.Value>
                     <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="#0A2A2A"/>
+                        <Setter Property="Background" Value="#1B3A5C"/>
                         <Setter Property="Foreground" Value="White"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="Padding" Value="6,4"/>
-                        <Setter Property="BorderBrush" Value="#0F3D3D"/>
+                        <Setter Property="Padding" Value="6,5"/>
+                        <Setter Property="BorderBrush" Value="#2E5378"/>
                         <Setter Property="BorderThickness" Value="0,0,1,0"/>
                     </Style>
                 </Setter.Value>
@@ -315,8 +358,8 @@
                         </Setter>
                         <Style.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#1F3A5C"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Background" Value="#CFE3F7"/>
+                                <Setter Property="Foreground" Value="#14324F"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -325,28 +368,33 @@
         </Style>
 
         <Style x:Key="CellEditor" TargetType="TextBox">
-            <Setter Property="Background" Value="#0D1117"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="Background" Value="#F7FBFF"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0"/>
         </Style>
 
+        <!-- Botão secundário (padrão) do Deck Builder -->
         <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#1E2A36"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="12,5"/>
             <Setter Property="Margin" Value="0,0,6,6"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Padding="10,4" CornerRadius="5" Background="#1F3A5C" BorderBrush="#2A4070" BorderThickness="1">
+                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="White" BorderBrush="#C9D2DC" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2A4E7C"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D6E6F7"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -354,126 +402,147 @@
             </Setter>
         </Style>
 
-        <Style x:Key="ChromeButton" TargetType="ButtonBase">
-            <Setter Property="Foreground" Value="#C8D8E8"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Width" Value="30"/>
-            <Setter Property="Height" Value="26"/>
+        <!-- Botão primário (azul #2E75B6) do Deck Builder -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Content" Value="&#xE718;"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ButtonBase">
-                        <Border x:Name="Bd" CornerRadius="5" Background="{TemplateBinding Background}">
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="#2E75B6">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#245F94"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1B4A75"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Botões de ícone da barra superior -->
+        <Style x:Key="ChromeButton" TargetType="ButtonBase">
+            <Setter Property="Foreground" Value="#2A3A4A"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Content" Value="&#xE718;"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#C9D2DC"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Bd" CornerRadius="6" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="PinToggle" TargetType="ToggleButton" BasedOn="{StaticResource ChromeButton}">
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="#1F3A5C"/>
-                    <Setter Property="Foreground" Value="#4A7CF8"/>
+                    <Setter Property="Background" Value="#2E75B6"/>
+                    <Setter Property="BorderBrush" Value="#2E75B6"/>
+                    <Setter Property="Foreground" Value="White"/>
                     <Setter Property="Content" Value="&#xE840;"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
 
-    <!-- Margin leaves room for the drop shadow -->
-    <Border x:Name="RootBorder" Margin="12" CornerRadius="10" BorderThickness="1" BorderBrush="#2A3550">
+    <!-- A margem deixa espaço para a sombra -->
+    <Border x:Name="RootBorder" Margin="12" CornerRadius="10" BorderThickness="1" BorderBrush="#9FB0C2" Background="#F2F4F7">
         <Border.RenderTransform>
             <TranslateTransform x:Name="SlideTransform"/>
         </Border.RenderTransform>
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#0D1117" Offset="0"/>
-                <GradientStop Color="#111827" Offset="1"/>
-            </LinearGradientBrush>
-        </Border.Background>
         <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="3" Opacity="0.7"/>
+            <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="3" Opacity="0.35"/>
         </Border.Effect>
 
         <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid.Resources>
                 <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}"/>
             </Grid.Resources>
 
-            <!-- Header -->
-            <Border Grid.Row="0" CornerRadius="10,10,0,0" Padding="16,10,10,10" MouseLeftButtonDown="Header_MouseLeftButtonDown"
-                    BorderBrush="#1C2535" BorderThickness="0,0,0,1">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#13245E" Offset="0"/>
-                        <GradientStop Color="#0E1422" Offset="0.6"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="170"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="26" Height="26" CornerRadius="6" Background="#5B8CFF" Margin="0,0,10,0">
-                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="White"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="RefTab" Foreground="White" FontSize="15" FontWeight="Bold"/>
-                            <TextBlock Text="Tabelas de referência" Foreground="#8A9BB4" FontSize="10.5"/>
-                        </StackPanel>
-                    </StackPanel>
+            <!-- Fundo da lateral (Primária) -->
+            <Border Grid.RowSpan="3" Background="#1B3A5C" CornerRadius="9,0,0,9"/>
 
-                    <DockPanel Grid.Column="1" Margin="24,0,12,0" MaxWidth="520" HorizontalAlignment="Stretch">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource ChromeButton}" Content="&#xE711;" FontSize="10" Margin="4,0,0,0"
-                                ToolTip="Limpar busca" Click="LimparBusca_Click"
-                                Visibility="{Binding Buscando, Converter={StaticResource BoolToVis}}"/>
-                        <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}"
-                                 Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
-                    </DockPanel>
+            <!-- Topo da lateral: nome do app (arrasta a janela) -->
+            <StackPanel Grid.Row="0" Grid.Column="0" Margin="22,20,16,12" Background="Transparent"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <TextBlock Text="RefTab" FontSize="23" FontWeight="SemiBold" Foreground="White"/>
+                <TextBlock Text="Tabelas de referência · Concreto" FontSize="12.5" Foreground="#9FB8D0" Margin="0,2,0,0"/>
+                <TextBlock Text="ABNT NBR 6118:2026" FontSize="11" Foreground="#6F93B8" Margin="0,2,0,0"/>
+            </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="12" Content="A−"
-                                ToolTip="Diminuir zoom (Ctrl + roda do mouse)" Click="ZoomOut_Click"/>
-                        <TextBlock x:Name="ZoomLabel" Text="100%" Foreground="#8A9BB4" FontSize="11" Width="38"
-                                   TextAlignment="Center" VerticalAlignment="Center"/>
-                        <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="13" Content="A+"
-                                ToolTip="Aumentar zoom (Ctrl + roda do mouse)" Click="ZoomIn_Click"/>
-                        <Border Width="1" Height="18" Background="#2A3550" Margin="6,0,6,0"/>
-                        <ToggleButton x:Name="PinButton" Style="{StaticResource PinToggle}"
-                                      ToolTip="Manter aberto (não ocultar ao clicar fora)"
-                                      Checked="PinButton_Changed" Unchecked="PinButton_Changed"/>
-                        <Button Style="{StaticResource ChromeButton}" Content="&#xE8BB;" FontSize="10"
-                                ToolTip="Ocultar (Esc)" Click="CloseButton_Click"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+            <!-- Barra superior da área de conteúdo: busca + zoom + fixar + ocultar -->
+            <Grid Grid.Row="0" Grid.Column="1" Margin="14,16,14,10" Background="Transparent"
+                  MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <DockPanel MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ChromeButton}" Content="&#xE711;" FontSize="10"
+                            ToolTip="Limpar busca (Esc)" Click="LimparBusca_Click"
+                            Visibility="{Binding Buscando, Converter={StaticResource BoolToVis}}"/>
+                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}"
+                             Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
+                </DockPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="12" Content="A−"
+                            ToolTip="Diminuir zoom (Ctrl + roda do mouse)" Click="ZoomOut_Click"/>
+                    <TextBlock x:Name="ZoomLabel" Text="100%" Foreground="#5B6B7C" FontSize="11.5" Width="40"
+                               TextAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="13" Content="A+"
+                            ToolTip="Aumentar zoom (Ctrl + roda do mouse)" Click="ZoomIn_Click"/>
+                    <Border Width="1" Height="20" Background="#DDE3EA" Margin="10,0,6,0"/>
+                    <ToggleButton x:Name="PinButton" Style="{StaticResource PinToggle}"
+                                  ToolTip="Manter aberto (não ocultar ao clicar fora)"
+                                  Checked="PinButton_Changed" Unchecked="PinButton_Changed"/>
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE8BB;" FontSize="10"
+                            ToolTip="Ocultar (Esc)" Click="CloseButton_Click"/>
+                </StackPanel>
+            </Grid>
 
-            <Grid Grid.Row="1" x:Name="ContentHost">
-                <Grid.LayoutTransform>
-                    <ScaleTransform x:Name="ZoomTransform" ScaleX="1" ScaleY="1"/>
-                </Grid.LayoutTransform>
+            <!-- Seções: o TabControl ocupa as duas colunas (menu na lateral, cartão à direita) -->
+            <Grid Grid.Row="1" Grid.ColumnSpan="2">
 
             <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0" SelectionChanged="Tabs_SelectionChanged">
 
                 <!-- ARMADURAS -->
-                <TabItem Header="Armaduras" Tag="&#xE8FD;" ToolTip="Escolha de bitola e espaçamento, armaduras mínimas de laje, área de aço e tabela de bitolas.">
+                <TabItem Header="Armaduras" c:Nav.Subtitle="Bitolas, lajes e As mínimo" Tag="&#xE8FD;" ToolTip="Escolha de bitola e espaçamento, armaduras mínimas de laje, área de aço e tabela de bitolas.">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel>
                             <Border Style="{StaticResource CalcCard}">
@@ -508,7 +577,7 @@
                 </TabItem>
 
                 <!-- ANCORAGEM -->
-                <TabItem Header="Ancoragem" Tag="&#xE71B;" ToolTip="Comprimentos de ancoragem e traspasse, ganchos e pinos de dobramento (Seção 9).">
+                <TabItem Header="Ancoragem" c:Nav.Subtitle="ℓb, traspasse e ganchos" Tag="&#xE71B;" ToolTip="Comprimentos de ancoragem e traspasse, ganchos e pinos de dobramento (Seção 9).">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel>
                             <Border Style="{StaticResource CalcCard}">
@@ -569,7 +638,7 @@
                 </TabItem>
 
                 <!-- CONCRETO -->
-                <TabItem Header="Concreto" Tag="&#xE81E;" ToolTip="Resistências, módulos de elasticidade, parâmetros do ELU, idade, fluência e retração (Seção 8).">
+                <TabItem Header="Concreto" c:Nav.Subtitle="Resistência, E, ELU" Tag="&#xE81E;" ToolTip="Resistências, módulos de elasticidade, parâmetros do ELU, idade, fluência e retração (Seção 8).">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -586,7 +655,7 @@
                 </TabItem>
 
                 <!-- DURABILIDADE -->
-                <TabItem Header="Durabilidade" Tag="&#xEA18;" ToolTip="Agressividade ambiental, cobrimentos, qualidade do concreto e fissuração (Seções 5, 6, 7, 13 e 17).">
+                <TabItem Header="Durabilidade" c:Nav.Subtitle="CAA, cobrimento, fissuras" Tag="&#xEA18;" ToolTip="Agressividade ambiental, cobrimentos, qualidade do concreto e fissuração (Seções 5, 6, 7, 13 e 17).">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel>
                             <ItemsControl ItemsSource="{Binding Durabilidade}" ItemTemplate="{StaticResource TableTemplate}"/>
@@ -615,34 +684,34 @@
                 </TabItem>
 
                 <!-- SEGURANÇA -->
-                <TabItem Header="Ações/Segurança" Tag="&#xE945;" ToolTip="Coeficientes de ponderação, fatores de combinação e coeficiente γn (Seções 11, 12 e 13).">
+                <TabItem Header="Ações/Segurança" c:Nav.Subtitle="γf, ψ, combinações" Tag="&#xE945;" ToolTip="Coeficientes de ponderação, fatores de combinação e coeficiente γn (Seções 11, 12 e 13).">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <ItemsControl ItemsSource="{Binding Seguranca}" ItemTemplate="{StaticResource TableTemplate}"/>
                     </ScrollViewer>
                 </TabItem>
 
                 <!-- LIMITES -->
-                <TabItem Header="Limites/Detalhamento" Tag="&#xECA5;" ToolTip="Dimensões mínimas, limites de deslocamento e regras de detalhamento (Seções 13, 17, 18 e 20).">
+                <TabItem Header="Limites/Detalhamento" c:Nav.Subtitle="Flechas e regras construtivas" Tag="&#xECA5;" ToolTip="Dimensões mínimas, limites de deslocamento e regras de detalhamento (Seções 13, 17, 18 e 20).">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <ItemsControl ItemsSource="{Binding Limites}" ItemTemplate="{StaticResource TableTemplate}"/>
                     </ScrollViewer>
                 </TabItem>
 
                 <!-- QUANTITATIVO (Tabela de Quantidades da planilha de apoio) -->
-                <TabItem Header="Quantitativo" Tag="&#xE8EF;" ToolTip="Tabela de ferros com resumo de peso por bitola e taxa de armadura.">
+                <TabItem Header="Quantitativo" c:Nav.Subtitle="Tabela de ferros e peso" Tag="&#xE8EF;" ToolTip="Tabela de ferros com resumo de peso por bitola e taxa de armadura.">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel DataContext="{Binding Quantitativo}">
                             <Border Style="{StaticResource CalcCard}">
                                 <StackPanel>
                                     <TextBlock Text="TABELA DE FERROS" Style="{StaticResource CalcTitle}"/>
                                     <WrapPanel>
-                                        <Button Style="{StaticResource ActionButton}" Content="+ Linha" Command="{Binding AdicionarLinha}"/>
+                                        <Button Style="{StaticResource PrimaryButton}" Content="+ Linha" Command="{Binding AdicionarLinha}"/>
                                         <Button Style="{StaticResource ActionButton}" Content="Colar do Excel" Click="ColarQuantitativo_Click"
                                                 ToolTip="Cole linhas com φ, Q, comp. (cm) — ou N, φ, Q, comp. como na planilha de apoio"/>
                                         <Button Style="{StaticResource ActionButton}" Content="Copiar resumo" Click="CopiarResumo_Click"/>
                                         <Button Style="{StaticResource ActionButton}" Content="Limpar" Command="{Binding Limpar}"/>
                                     </WrapPanel>
-                                    <Border BorderBrush="#0F3D3D" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                    <Border BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                                         <DataGrid Style="{StaticResource EditGrid}" ItemsSource="{Binding Itens}" MaxHeight="300"
                                                   PreviewKeyDown="QuantGrid_PreviewKeyDown">
                                             <DataGrid.Columns>
@@ -670,8 +739,8 @@
                 </TabItem>
 
                 <!-- RENOMEADOR DE ARQUIVOS -->
-                <TabItem Header="Renomeador" Tag="&#xE8AC;" ToolTip="Renomeia arquivos de uma pasta em lote (revisões, extensões) ou gera comandos ren.">
-                    <Grid DataContext="{Binding Renomeador}" Margin="14,8,10,14">
+                <TabItem Header="Renomeador" c:Nav.Subtitle="Arquivos em lote" Tag="&#xE8AC;" ToolTip="Renomeia arquivos de uma pasta em lote (revisões, extensões) ou gera comandos ren.">
+                    <Grid DataContext="{Binding Renomeador}" Margin="0,4,8,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -712,7 +781,7 @@
                             </StackPanel>
                         </WrapPanel>
                         <TextBlock Grid.Row="2" Text="{Binding Mensagem}" Style="{StaticResource FieldLabel}" Margin="0,2,0,6" TextWrapping="Wrap"/>
-                        <Border Grid.Row="3" BorderBrush="#0F3D3D" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                        <Border Grid.Row="3" BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                             <DataGrid Style="{StaticResource EditGrid}" ItemsSource="{Binding Itens}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Nome antigo" Binding="{Binding Antigo, Mode=OneWay}" IsReadOnly="True" Width="2*"/>
@@ -722,43 +791,66 @@
                             </DataGrid>
                         </Border>
                         <WrapPanel Grid.Row="4" Margin="0,8,0,0">
-                            <Button Style="{StaticResource ActionButton}" Content="Renomear arquivos" Click="Renomear_Click"/>
+                            <Button Style="{StaticResource PrimaryButton}" Content="Renomear arquivos" Click="Renomear_Click"/>
                             <Button Style="{StaticResource ActionButton}" Content="Copiar comandos ren (cmd)" Click="CopiarComandos_Click"/>
                         </WrapPanel>
                     </Grid>
                 </TabItem>
 
                 <!-- UNIDADES -->
-                <TabItem Header="Unidades" Tag="&#xE8AB;" ToolTip="Fatores de conversão entre unidades técnicas e do SI.">
+                <TabItem Header="Unidades" c:Nav.Subtitle="Conversão de unidades" Tag="&#xE8AB;" ToolTip="Fatores de conversão entre unidades técnicas e do SI.">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <ItemsControl ItemsSource="{Binding Unidades}" ItemTemplate="{StaticResource TableTemplate}"/>
                     </ScrollViewer>
                 </TabItem>
             </TabControl>
 
-                <!-- Resultados da busca (cobre o conteúdo, mantém o menu lateral) -->
-                <Border Margin="200,0,0,0" Background="#0E131D" CornerRadius="0,0,10,0"
-                        Visibility="{Binding Buscando, Converter={StaticResource BoolToVis}}">
-                    <ScrollViewer Style="{StaticResource PageScroll}">
-                        <StackPanel>
-                            <TextBlock Text="Resultados da busca" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                            <TextBlock Text="{Binding ResumoBusca}" Foreground="#8A9BB4" FontSize="12" Margin="0,2,0,6"/>
-                            <ItemsControl ItemsSource="{Binding Resultados}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <TextBlock Foreground="#5B8CFF" FontSize="11" FontWeight="SemiBold" Margin="2,6,0,0">
-                                                <Run Text="&#x25B8; "/><Run Text="{Binding Categoria, Mode=OneWay}"/>
-                                            </TextBlock>
-                                            <c:RefTableView Table="{Binding Table}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Border>
+                <!-- Resultados da busca (cobre o cartão, mantém o menu lateral) -->
+                <Grid Margin="250,4,14,10" Visibility="{Binding Buscando, Converter={StaticResource BoolToVis}}">
+                    <Border Background="White" CornerRadius="10">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="Black"/>
+                        </Border.Effect>
+                    </Border>
+                    <Border Background="White" CornerRadius="10" BorderBrush="#DDE3EA" BorderThickness="1" Padding="22,16,14,4">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,8,8">
+                                <TextBlock Text="Resultados da busca" Foreground="#14324F" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ResumoBusca}" Foreground="#5B6B7C" FontSize="12.5" Margin="0,3,0,0"/>
+                                <Border Height="1" Background="#DDE3EA" Margin="0,12,0,0"/>
+                            </StackPanel>
+                            <ScrollViewer Style="{StaticResource PageScroll}" LayoutTransform="{StaticResource Zoom}">
+                                <ItemsControl ItemsSource="{Binding Resultados}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Foreground="#2E75B6" FontSize="11.5" FontWeight="SemiBold" Margin="2,10,0,0">
+                                                    <Run Text="{Binding Categoria, Mode=OneWay}"/>
+                                                </TextBlock>
+                                                <c:RefTableView Table="{Binding Table}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
             </Grid>
+
+            <!-- Rodapé da lateral -->
+            <StackPanel Grid.Row="2" Grid.Column="0" Margin="10,0,10,12">
+                <Border Height="1" Background="#2E5378" Margin="8,0,8,8"/>
+                <TextBlock Text="Valores para consulta rápida. Confira sempre a norma." Foreground="#9FB8D0" FontSize="11"
+                           TextWrapping="Wrap" Margin="12,0,8,0"/>
+            </StackPanel>
+
+            <!-- Barra de status (branca, borda superior) -->
+            <Border Grid.Row="2" Grid.Column="1" Background="White" BorderBrush="#DDE3EA" BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,9,0" Padding="14,6,14,6">
+                <TextBlock Foreground="#5B6B7C" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                           Text="Passe o mouse sobre um valor para ler linha × coluna  ·  Clique para copiar  ·  Ctrl+F: buscar  ·  Esc: ocultar"/>
+            </Border>
         </Grid>
     </Border>
 </Window>
