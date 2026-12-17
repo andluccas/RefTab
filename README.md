@@ -30,6 +30,12 @@ RefTab é uma aplicação desktop WPF (Windows) compacta que fica na **área de 
  - No Windows 11, arraste o ícone para fora do menu "^" para deixá-lo sempre visível na barra
  - Instância única: abrir o executável de novo só mostra o painel
 
+  Interface:
+
+ - Visual no padrão do Deck Builder (lateral azul-marinho, cartões brancos) com **modo escuro** (botão lua/sol na barra superior; a escolha fica salva)
+ - Tabelas começam **recolhidas** (só o título); clique no título para abrir. Botões ⌄/⌃ expandem ou recolhem todas. Resultados das calculadoras e da busca já aparecem abertos
+ - Busca global (Ctrl+F), zoom (A−/A+ ou Ctrl+roda), leitura linha × coluna ao passar o mouse e clique para copiar
+
   Revisão em relação à NBR 6118:2026 (correções nas tabelas antigas):
 
  - CA-60: η1 = 1,00 na Tabela 8.2 da edição 2026 (era 1,4 na 2014) → ℓb do CA-60 aumentou ~40 %

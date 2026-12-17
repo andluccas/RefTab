@@ -60,10 +60,10 @@
                                     <Thumb>
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border x:Name="T" Background="#C9D2DC" CornerRadius="4" Margin="1,0"/>
+                                                <Border x:Name="T" Background="{DynamicResource InputBorder}" CornerRadius="4" Margin="1,0"/>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="T" Property="Background" Value="#8DB3D9"/>
+                                                        <Setter TargetName="T" Property="Background" Value="{DynamicResource InputHover}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -115,10 +115,10 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#24476B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHover}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2B5683"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavSelected}"/>
                                 <Setter TargetName="Bar" Property="Background" Value="#62B2FF"/>
                                 <Setter TargetName="Circ" Property="Background" Value="#62B2FF"/>
                                 <Setter TargetName="Circ" Property="BorderBrush" Value="#62B2FF"/>
@@ -146,19 +146,19 @@
 
                             <!-- Cartão (Cartao() do Deck Builder: branco, cantos 10, sombra leve) -->
                             <Grid Grid.Column="1" Margin="14,4,14,10">
-                                <Border Background="White" CornerRadius="10">
+                                <Border Background="{DynamicResource Card}" CornerRadius="10">
                                     <Border.Effect>
                                         <DropShadowEffect BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="Black"/>
                                     </Border.Effect>
                                 </Border>
-                                <Border Background="White" CornerRadius="10" BorderBrush="#DDE3EA" BorderThickness="1" Padding="22,16,14,4">
+                                <Border Background="{DynamicResource Card}" CornerRadius="10" BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="22,16,14,4">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Top" Margin="0,0,8,8">
                                             <TextBlock Text="{Binding SelectedItem.Header, RelativeSource={RelativeSource TemplatedParent}}"
-                                                       Foreground="#14324F" FontSize="20" FontWeight="SemiBold"/>
+                                                       Foreground="{DynamicResource Title}" FontSize="20" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding SelectedItem.ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
-                                                       Foreground="#5B6B7C" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                            <Border Height="1" Background="#DDE3EA" Margin="0,12,0,0"/>
+                                                       Foreground="{DynamicResource TextSec}" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <Border Height="1" Background="{DynamicResource Border}" Margin="0,12,0,0"/>
                                         </StackPanel>
                                         <ContentPresenter ContentSource="SelectedContent" LayoutTransform="{StaticResource Zoom}"/>
                                     </DockPanel>
@@ -172,32 +172,32 @@
 
         <!-- Resultado em destaque (KPI) -->
         <DataTemplate x:Key="KpiTemplate">
-            <Border Width="160" Margin="0,0,8,8" Padding="12,8,12,10" CornerRadius="8" Background="White" BorderBrush="#DDE3EA" BorderThickness="1">
+            <Border Width="160" Margin="0,0,8,8" Padding="12,8,12,10" CornerRadius="8" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="{Binding Label}" Foreground="#5B6B7C" FontSize="11.5"/>
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSec}" FontSize="11.5"/>
                     <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                         <TextBlock Text="{Binding Value}" Foreground="{Binding AccentHex}" FontSize="26" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Unit}" Foreground="#5B6B7C" FontSize="12" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
+                        <TextBlock Text="{Binding Unit}" Foreground="{DynamicResource TextSec}" FontSize="12" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding Detail}" Foreground="#8A97A5" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Hint}" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Border>
         </DataTemplate>
 
         <Style x:Key="SearchBox" TargetType="TextBox">
-            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="White" BorderBrush="#C9D2DC" BorderThickness="1" CornerRadius="6" Padding="10,6,10,6">
+                        <Border x:Name="Bd" Background="{DynamicResource Card}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6,10,6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#7A8896" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Buscar tabela… (ex.: cobrimento, ancoragem, ψ2)" Foreground="#8A97A5"
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Buscar tabela… (ex.: cobrimento, ancoragem, ψ2)" Foreground="{DynamicResource Hint}"
                                            VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
                                 <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center"/>
                             </Grid>
@@ -207,11 +207,11 @@
                                 <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHover}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#F7FBFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource InputFocus}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -221,7 +221,7 @@
 
         <!-- Opções (aço, aderência, agregado…) -->
         <Style x:Key="Chip" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,0,5,5"/>
@@ -229,17 +229,17 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Padding="10,4" CornerRadius="6" Background="White" BorderBrush="#C9D2DC" BorderThickness="1">
+                        <Border x:Name="Bd" Padding="10,4" CornerRadius="6" Background="{DynamicResource Card}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHover}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2E75B6"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -250,9 +250,9 @@
 
         <!-- Campo de texto (TextBox do Deck Builder) -->
         <Style x:Key="Field" TargetType="TextBox">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#1E2A36"/>
-            <Setter Property="BorderBrush" Value="#C9D2DC"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -271,11 +271,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHover}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E75B6"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#F7FBFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource InputFocus}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -284,7 +284,7 @@
         </Style>
 
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#2A3A4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource Label}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,0,0,3"/>
@@ -292,8 +292,8 @@
 
         <!-- Bloco da calculadora: caixa de informação azul-clara do Deck Builder -->
         <Style x:Key="CalcCard" TargetType="Border">
-            <Setter Property="Background" Value="#F7F9FB"/>
-            <Setter Property="BorderBrush" Value="#DDE3EA"/>
+            <Setter Property="Background" Value="{DynamicResource Panel}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="16,4,16,10"/>
@@ -302,7 +302,7 @@
 
         <!-- Cabeçalho de seção: MAIÚSCULAS, 11,5 SemiBold, cor de acento -->
         <Style x:Key="CalcTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#2E75B6"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -311,16 +311,16 @@
 
         <!-- Tabelas editáveis (quantitativo / renomeador): DataGrid do Deck Builder -->
         <Style x:Key="EditGrid" TargetType="DataGrid">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="RowBackground" Value="White"/>
-            <Setter Property="AlternatingRowBackground" Value="#F7F9FB"/>
+            <Setter Property="RowBackground" Value="{DynamicResource Card}"/>
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource Panel}"/>
             <Setter Property="GridLinesVisibility" Value="All"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E8ECF0"/>
-            <Setter Property="VerticalGridLinesBrush" Value="#E8ECF0"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource Line}"/>
             <Setter Property="RowHeight" Value="24"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserResizeRows" Value="False"/>
@@ -333,7 +333,7 @@
             <Setter Property="ColumnHeaderStyle">
                 <Setter.Value>
                     <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="#1B3A5C"/>
+                        <Setter Property="Background" Value="{DynamicResource GridHeader}"/>
                         <Setter Property="Foreground" Value="White"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
                         <Setter Property="Padding" Value="6,5"/>
@@ -358,8 +358,8 @@
                         </Setter>
                         <Style.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#CFE3F7"/>
-                                <Setter Property="Foreground" Value="#14324F"/>
+                                <Setter Property="Background" Value="{DynamicResource Selection}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Title}"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -368,15 +368,15 @@
         </Style>
 
         <Style x:Key="CellEditor" TargetType="TextBox">
-            <Setter Property="Background" Value="#F7FBFF"/>
-            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="Background" Value="{DynamicResource InputFocus}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0"/>
         </Style>
 
         <!-- Botão secundário (padrão) do Deck Builder -->
         <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#1E2A36"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="12,5"/>
@@ -385,16 +385,16 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="White" BorderBrush="#C9D2DC" BorderThickness="1">
+                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="{DynamicResource Card}" BorderBrush="{DynamicResource InputBorder}" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHover}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#D6E6F7"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Pressed}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -414,15 +414,15 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="#2E75B6">
+                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" CornerRadius="6" Background="{DynamicResource Accent}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#245F94"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHover}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1B4A75"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentPressed}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -432,7 +432,7 @@
 
         <!-- Botões de ícone da barra superior -->
         <Style x:Key="ChromeButton" TargetType="ButtonBase">
-            <Setter Property="Foreground" Value="#2A3A4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource Label}"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Width" Value="34"/>
@@ -440,8 +440,8 @@
             <Setter Property="Margin" Value="4,0,0,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Content" Value="&#xE718;"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#C9D2DC"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ButtonBase">
@@ -451,8 +451,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAF2FB"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB3D9"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHover}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -463,8 +463,8 @@
         <Style x:Key="PinToggle" TargetType="ToggleButton" BasedOn="{StaticResource ChromeButton}">
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="#2E75B6"/>
-                    <Setter Property="BorderBrush" Value="#2E75B6"/>
+                    <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
                     <Setter Property="Foreground" Value="White"/>
                     <Setter Property="Content" Value="&#xE840;"/>
                 </Trigger>
@@ -473,7 +473,7 @@
     </Window.Resources>
 
     <!-- A margem deixa espaço para a sombra -->
-    <Border x:Name="RootBorder" Margin="12" CornerRadius="10" BorderThickness="1" BorderBrush="#9FB0C2" Background="#F2F4F7">
+    <Border x:Name="RootBorder" Margin="12" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Frame}" Background="{DynamicResource Bg}">
         <Border.RenderTransform>
             <TranslateTransform x:Name="SlideTransform"/>
         </Border.RenderTransform>
@@ -496,7 +496,7 @@
             </Grid.Resources>
 
             <!-- Fundo da lateral (Primária) -->
-            <Border Grid.RowSpan="3" Background="#1B3A5C" CornerRadius="9,0,0,9"/>
+            <Border Grid.RowSpan="3" Background="{DynamicResource Sidebar}" CornerRadius="9,0,0,9"/>
 
             <!-- Topo da lateral: nome do app (arrasta a janela) -->
             <StackPanel Grid.Row="0" Grid.Column="0" Margin="22,20,16,12" Background="Transparent"
@@ -521,13 +521,20 @@
                              Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
                 </DockPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE70D;" FontSize="11"
+                            ToolTip="Expandir todas as tabelas" Click="ExpandirTudo_Click"/>
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE70E;" FontSize="11"
+                            ToolTip="Recolher todas as tabelas" Click="RecolherTudo_Click"/>
+                    <Border Width="1" Height="20" Background="{DynamicResource Border}" Margin="10,0,6,0"/>
                     <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="12" Content="A−"
                             ToolTip="Diminuir zoom (Ctrl + roda do mouse)" Click="ZoomOut_Click"/>
-                    <TextBlock x:Name="ZoomLabel" Text="100%" Foreground="#5B6B7C" FontSize="11.5" Width="40"
+                    <TextBlock x:Name="ZoomLabel" Text="100%" Foreground="{DynamicResource TextSec}" FontSize="11.5" Width="40"
                                TextAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0"/>
                     <Button Style="{StaticResource ChromeButton}" FontFamily="Segoe UI" FontSize="13" Content="A+"
                             ToolTip="Aumentar zoom (Ctrl + roda do mouse)" Click="ZoomIn_Click"/>
-                    <Border Width="1" Height="20" Background="#DDE3EA" Margin="10,0,6,0"/>
+                    <Border Width="1" Height="20" Background="{DynamicResource Border}" Margin="10,0,6,0"/>
+                    <ToggleButton x:Name="ThemeButton" Style="{StaticResource ChromeButton}" Content="&#xE708;"
+                                  ToolTip="Modo escuro" Checked="ThemeButton_Changed" Unchecked="ThemeButton_Changed"/>
                     <ToggleButton x:Name="PinButton" Style="{StaticResource PinToggle}"
                                   ToolTip="Manter aberto (não ocultar ao clicar fora)"
                                   Checked="PinButton_Changed" Unchecked="PinButton_Changed"/>
@@ -566,9 +573,9 @@
                                             <TextBox Style="{StaticResource Field}" Text="{Binding ArmaduraCalc.AsViga, UpdateSourceTrigger=PropertyChanged}"/>
                                         </StackPanel>
                                     </WrapPanel>
-                                    <c:RefTableView Table="{Binding ArmaduraCalc.Laje}"/>
-                                    <c:RefTableView Table="{Binding ArmaduraCalc.LajeMinima}"/>
-                                    <c:RefTableView Table="{Binding ArmaduraCalc.Viga}"/>
+                                    <c:RefTableView Table="{Binding ArmaduraCalc.Laje}" StartCollapsed="False"/>
+                                    <c:RefTableView Table="{Binding ArmaduraCalc.LajeMinima}" StartCollapsed="False"/>
+                                    <c:RefTableView Table="{Binding ArmaduraCalc.Viga}" StartCollapsed="False"/>
                                 </StackPanel>
                             </Border>
                             <ItemsControl ItemsSource="{Binding Armaduras}" ItemTemplate="{StaticResource TableTemplate}"/>
@@ -629,7 +636,7 @@
                                     </WrapPanel>
                                     <ItemsControl ItemsSource="{Binding AncoragemCalc.Destaques}" ItemTemplate="{StaticResource KpiTemplate}"
                                                   ItemsPanel="{StaticResource WrapItems}" Margin="0,10,0,0"/>
-                                    <c:RefTableView Table="{Binding AncoragemCalc.Resultado}"/>
+                                    <c:RefTableView Table="{Binding AncoragemCalc.Resultado}" StartCollapsed="False"/>
                                 </StackPanel>
                             </Border>
                             <ItemsControl ItemsSource="{Binding Ancoragem}" ItemTemplate="{StaticResource TableTemplate}"/>
@@ -676,7 +683,7 @@
                                             </WrapPanel>
                                         </StackPanel>
                                     </WrapPanel>
-                                    <c:RefTableView Table="{Binding FissuracaoCalc.Resultado}"/>
+                                    <c:RefTableView Table="{Binding FissuracaoCalc.Resultado}" StartCollapsed="False"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -711,7 +718,7 @@
                                         <Button Style="{StaticResource ActionButton}" Content="Copiar resumo" Click="CopiarResumo_Click"/>
                                         <Button Style="{StaticResource ActionButton}" Content="Limpar" Command="{Binding Limpar}"/>
                                     </WrapPanel>
-                                    <Border BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                    <Border BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                                         <DataGrid Style="{StaticResource EditGrid}" ItemsSource="{Binding Itens}" MaxHeight="300"
                                                   PreviewKeyDown="QuantGrid_PreviewKeyDown">
                                             <DataGrid.Columns>
@@ -731,7 +738,7 @@
                                     </StackPanel>
                                     <ItemsControl ItemsSource="{Binding Destaques}" ItemTemplate="{StaticResource KpiTemplate}"
                                                   ItemsPanel="{StaticResource WrapItems}" Margin="0,10,0,0"/>
-                                    <c:RefTableView Table="{Binding Resumo}"/>
+                                    <c:RefTableView Table="{Binding Resumo}" StartCollapsed="False"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -781,7 +788,7 @@
                             </StackPanel>
                         </WrapPanel>
                         <TextBlock Grid.Row="2" Text="{Binding Mensagem}" Style="{StaticResource FieldLabel}" Margin="0,2,0,6" TextWrapping="Wrap"/>
-                        <Border Grid.Row="3" BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                        <Border Grid.Row="3" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                             <DataGrid Style="{StaticResource EditGrid}" ItemsSource="{Binding Itens}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Nome antigo" Binding="{Binding Antigo, Mode=OneWay}" IsReadOnly="True" Width="2*"/>
@@ -807,27 +814,27 @@
 
                 <!-- Resultados da busca (cobre o cartão, mantém o menu lateral) -->
                 <Grid Margin="250,4,14,10" Visibility="{Binding Buscando, Converter={StaticResource BoolToVis}}">
-                    <Border Background="White" CornerRadius="10">
+                    <Border Background="{DynamicResource Card}" CornerRadius="10">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="Black"/>
                         </Border.Effect>
                     </Border>
-                    <Border Background="White" CornerRadius="10" BorderBrush="#DDE3EA" BorderThickness="1" Padding="22,16,14,4">
+                    <Border Background="{DynamicResource Card}" CornerRadius="10" BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="22,16,14,4">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top" Margin="0,0,8,8">
-                                <TextBlock Text="Resultados da busca" Foreground="#14324F" FontSize="20" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding ResumoBusca}" Foreground="#5B6B7C" FontSize="12.5" Margin="0,3,0,0"/>
-                                <Border Height="1" Background="#DDE3EA" Margin="0,12,0,0"/>
+                                <TextBlock Text="Resultados da busca" Foreground="{DynamicResource Title}" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ResumoBusca}" Foreground="{DynamicResource TextSec}" FontSize="12.5" Margin="0,3,0,0"/>
+                                <Border Height="1" Background="{DynamicResource Border}" Margin="0,12,0,0"/>
                             </StackPanel>
                             <ScrollViewer Style="{StaticResource PageScroll}" LayoutTransform="{StaticResource Zoom}">
                                 <ItemsControl ItemsSource="{Binding Resultados}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel>
-                                                <TextBlock Foreground="#2E75B6" FontSize="11.5" FontWeight="SemiBold" Margin="2,10,0,0">
+                                                <TextBlock Foreground="{DynamicResource Accent}" FontSize="11.5" FontWeight="SemiBold" Margin="2,10,0,0">
                                                     <Run Text="{Binding Categoria, Mode=OneWay}"/>
                                                 </TextBlock>
-                                                <c:RefTableView Table="{Binding Table}"/>
+                                                <c:RefTableView Table="{Binding Table}" StartCollapsed="False"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -846,9 +853,9 @@
             </StackPanel>
 
             <!-- Barra de status (branca, borda superior) -->
-            <Border Grid.Row="2" Grid.Column="1" Background="White" BorderBrush="#DDE3EA" BorderThickness="0,1,0,0"
+            <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0"
                     CornerRadius="0,0,9,0" Padding="14,6,14,6">
-                <TextBlock Foreground="#5B6B7C" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                <TextBlock Foreground="{DynamicResource TextSec}" FontSize="11.5" TextTrimming="CharacterEllipsis"
                            Text="Passe o mouse sobre um valor para ler linha × coluna  ·  Clique para copiar  ·  Ctrl+F: buscar  ·  Esc: ocultar"/>
             </Border>
         </Grid>

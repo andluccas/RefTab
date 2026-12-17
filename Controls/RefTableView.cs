@@ -28,27 +28,74 @@ namespace RefTab.Controls
         /// <summary>Permite recolher o cartão clicando no título (padrão: sim).</summary>
         public bool Collapsible { get; set; } = true;
 
+        /// <summary>
+        /// Começa recolhido (só o título visível). Padrão: sim. As calculadoras usam False
+        /// para mostrar o resultado direto. O estado escolhido pelo usuário é mantido quando
+        /// a tabela é recalculada ou o tema muda.
+        /// </summary>
+        public bool StartCollapsed { get; set; } = true;
+
+        private bool? _collapsed;
+        private bool _builtDark;
+
+        /// <summary>Expande (true) ou recolhe (false) todas as tabelas abertas.</summary>
+        public static event Action<bool>? ExpandAllRequested;
+
+        public static void ExpandAll(bool expand) => ExpandAllRequested?.Invoke(expand);
+
+        public RefTableView()
+        {
+            Loaded += (_, _) =>
+            {
+                if (_builtDark != Theme.Dark && Table is not null)
+                {
+                    Rebuild(); // o tema mudou enquanto a aba estava fechada
+                }
+
+                Theme.Changed += OnThemeChanged;
+                ExpandAllRequested += OnExpandAll;
+            };
+            Unloaded += (_, _) =>
+            {
+                Theme.Changed -= OnThemeChanged;
+                ExpandAllRequested -= OnExpandAll;
+            };
+        }
+
+        private void OnThemeChanged() => Rebuild();
+
+        private void OnExpandAll(bool expand)
+        {
+            if (!Collapsible || _body is null)
+            {
+                return;
+            }
+
+            _collapsed = !expand;
+            ApplyCollapsed();
+        }
+
         public static readonly FontFamily UiFont = new("Segoe UI");
         private static readonly FontFamily Glyphs = new("Segoe MDL2 Assets");
 
-        // Paleta clara no padrão visual do Deck Builder
-        private static readonly Brush TextBrush = Freeze("#1E2A36");
-        private static readonly Brush TitleBrush = Freeze("#14324F");
-        private static readonly Brush MutedBrush = Freeze("#5B6B7C");
-        private static readonly Brush CardBrush = Brushes.White;
-        private static readonly Brush CardHeaderBrush = Brushes.White;
-        private static readonly Brush CardBorderBrush = Freeze("#DDE3EA");
-        private static readonly Brush RowBrush = Brushes.White;
-        private static readonly Brush AltRowBrush = Freeze("#F7F9FB");
-        private static readonly Brush RowHoverBrush = Freeze("#EAF2FB");
-        private static readonly Brush ColHoverBrush = Freeze("#EEF5FC");
-        private static readonly Brush CellHoverBrush = Freeze("#CFE3F7");
-        private static readonly Brush HighlightBrush = Freeze("#E3EEF9");
-        private static readonly Brush LineBrush = Freeze("#E8ECF0");
-        private static readonly Brush ReadoutBrush = Freeze("#F7F9FB");
-        private static readonly Brush NoteBrush = Freeze("#EEF5FC");
-        private static readonly Brush NoteBorderBrush = Freeze("#9CC3E6");
-        private static readonly Brush NoteTextBrush = Freeze("#29435C");
+        // Pincéis do tema atual (claro/escuro) — ver Theme
+        private static Brush TextBrush => Theme.Text;
+        private static Brush TitleBrush => Theme.TitleText;
+        private static Brush MutedBrush => Theme.Muted;
+        private static Brush CardBrush => Theme.Card;
+        private static Brush CardHeaderBrush => Theme.Card;
+        private static Brush CardBorderBrush => Theme.CardBorder;
+        private static Brush RowBrush => Theme.Row;
+        private static Brush AltRowBrush => Theme.AltRow;
+        private static Brush RowHoverBrush => Theme.RowHover;
+        private static Brush ColHoverBrush => Theme.ColHover;
+        private static Brush CellHoverBrush => Theme.CellHover;
+        private static Brush HighlightBrush => Theme.Highlight;
+        private static Brush LineBrush => Theme.Line;
+        private static Brush ReadoutBrush => Theme.Readout;
+        private static Brush NoteBrush => Theme.Note;
+        private static Brush NoteBorderBrush => Theme.NoteBorder;
+        private static Brush NoteTextBrush => Theme.NoteText;
 
         private readonly List<Border[]> _cells = new();
         private readonly List<Border> _rows = new();
@@ -61,15 +108,7 @@ namespace RefTab.Controls
         private TextBlock? _chevron;
         private Brush _accent = Brushes.White;
 
-        private static (Brush Accent, Brush Header, Brush Border, Brush Section) Palette(Accent accent) => accent switch
-        {
-            Accent.Amber => (Freeze("#B86E00"), Freeze("#6B4306"), Freeze("#E9C58C"), Freeze("#FDF3E3")),
-            Accent.Teal => (Freeze("#16857D"), Freeze("#0F4F4B"), Freeze("#9ED3CE"), Freeze("#E6F5F4")),
-            Accent.Violet => (Freeze("#6B4FBF"), Freeze("#3D2B73"), Freeze("#C6B8EA"), Freeze("#F1ECFA")),
-            Accent.Rose => (Freeze("#B83A62"), Freeze("#6E1F38"), Freeze("#E8B3C4"), Freeze("#FBEAF0")),
-            Accent.Green => (Freeze("#2B8443"), Freeze("#1C5A2D"), Freeze("#A9D8B6"), Freeze("#E7F5EB")),
-            _ => (Freeze("#2E75B6"), Freeze("#1B3A5C"), Freeze("#9CC3E6"), Freeze("#EEF5FC"))
-        };
+        private static (Brush Accent, Brush Header, Brush Border, Brush Section) Palette(Accent accent) => Theme.Palette(accent);
 
         private void Rebuild()
         {
@@ -85,6 +124,7 @@ namespace RefTab.Controls
                 return;
             }
 
+            _builtDark = Theme.Dark;
             var (accent, header, border, section) = Palette(table.Accent);
             _accent = accent;
             var columnCount = table.Columns.Count;
@@ -289,18 +329,27 @@ namespace RefTab.Controls
             });
 
             Content = outer;
+
+            _collapsed ??= StartCollapsed;
+            ApplyCollapsed();
         }
 
         private void ToggleBody()
+        {
+            _collapsed = !(_collapsed ?? false);
+            ApplyCollapsed();
+        }
+
+        private void ApplyCollapsed()
         {
             if (_body is null || _chevron is null)
             {
                 return;
             }
 
-            var collapse = _body.Visibility == Visibility.Visible;
+            var collapse = Collapsible && (_collapsed ?? false);
             _body.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
-            _chevron.Text = collapse ? "" : ""; // ChevronRight / ChevronDown
+            _chevron.Text = collapse ? "\uE76C" : "\uE70D"; // ChevronRight / ChevronDown
         }
 
         private static string[] BuildColumnLabels(RefTable table)
@@ -564,7 +613,7 @@ namespace RefTab.Controls
             border.AppendChild(presenter);
             template.VisualTree = border;
             var hover = new Trigger { Property = IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, Freeze("#EAF2FB"), "Bd"));
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, Theme.ButtonHover, "Bd"));
             template.Triggers.Add(hover);
             return template;
         }

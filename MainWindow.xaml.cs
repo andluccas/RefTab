@@ -34,8 +34,11 @@ namespace RefTab
 
         public MainWindow()
         {
+            Controls.Theme.Apply(_settings.Escuro); // pincéis precisam existir antes do XAML
             InitializeComponent();
             DataContext = new ViewModels.MainViewModel();
+            ThemeButton.IsChecked = _settings.Escuro;
+            UpdateThemeButton();
 
             ApplyZoom(_settings.Zoom);
             if (_settings.Aba >= 0 && _settings.Aba < Tabs.Items.Count)
@@ -258,6 +261,33 @@ namespace RefTab
             Vm.Busca = "";
             SearchBox.Focus();
         }
+
+        private void ThemeButton_Changed(object sender, RoutedEventArgs e)
+        {
+            var dark = ThemeButton.IsChecked == true;
+            if (dark != Controls.Theme.Dark)
+            {
+                Controls.Theme.Apply(dark);
+            }
+
+            UpdateThemeButton();
+            if (_settings.Escuro != dark)
+            {
+                _settings.Escuro = dark;
+                _settings.Save();
+            }
+        }
+
+        private void UpdateThemeButton()
+        {
+            var dark = Controls.Theme.Dark;
+            ThemeButton.Content = dark ? "\uE706" : "\uE708"; // sol / lua
+            ThemeButton.ToolTip = dark ? "Modo claro" : "Modo escuro";
+        }
+
+        private void ExpandirTudo_Click(object sender, RoutedEventArgs e) => Controls.RefTableView.ExpandAll(true);
+
+        private void RecolherTudo_Click(object sender, RoutedEventArgs e) => Controls.RefTableView.ExpandAll(false);
 
         private void ZoomIn_Click(object sender, RoutedEventArgs e) => ApplyZoom(ZoomTransform.ScaleX + 0.1);
 
