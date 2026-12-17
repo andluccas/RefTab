@@ -1,93 +1,70 @@
-  📌 RefTab — Tabelas de Referência para Cálculos Estruturais
+  📌 RefTab — Tabelas de Referência para Cálculos Estruturais (ABNT NBR 6118:2026)
 
-RefTab é uma aplicação desktop WPF (Windows) compacta que disponibiliza tabelas de referência de engenharia estrutural e utilitários de conversão de forma rápida e acessível. Foi desenvolvida em C# (.NET 10), focada em produtividade para engenheiros civis — especialmente para consulta de dados tabulares com rapidez durante projetos.
+RefTab é uma aplicação desktop WPF (Windows) compacta que fica na **área de notificação (bandeja)**, como o OneDrive: um clique no ícone abre um painel com as tabelas e calculadoras da NBR 6118:2026; clicar fora (ou Esc) oculta o painel. Foi desenvolvida em C# (.NET 10), focada em produtividade para engenheiros civis.
 
-  Principais funções:
+  Principais funções (abas):
 
- - Armaduras para laje
+ - **Armaduras** – escolha rápida de armadura (φ c/ s para lajes, nº de barras para vigas/pilares), As,mín de lajes (Tabela 19.1), As (cm²/m) por φ e espaçamento, tabela de bitolas e área por nº de barras
 
- - Comprimento de ancoragem (Lb)
+ - **Ancoragem** – calculadora de ℓb, ℓb,nec, traspasse ℓ0t/ℓ0c e ganchos/dobra; tabela de ℓb (C20 a C90), α0t (Tab. 9.4), proporção de emendas (Tab. 9.3), pinos de dobramento (Tab. 9.1/9.2)
 
- - Tabela de bitolas
+ - **Concreto** – propriedades por classe (fcd, fct,m, fctk, fctd, Eci, Ecs, Gc) com escolha do agregado (αE), parâmetros do ELU (ηc, αc, λ, εc2, εcu, x/d lim, ρmín), β1 (12.3.3), fluência/retração (Tab. 8.1) e constantes dos materiais
 
- - Conversão de unidades
+ - **Durabilidade** – CAA (Tab. 6.1), qualidade do concreto (Tab. 7.1), cobrimentos (Tab. 7.2), fissuração (Tab. 13.4 e 17.2), classes de consequência (Tab. 5.1, novidade da 2026) e calculadora de σsi limite para wk (17.3.3.2)
 
- - Janela com auto-hide / auto-show e sempre no topo
+ - **Ações/Segurança** – γf (Tab. 11.1), ψ0/ψ1/ψ2 (Tab. 11.2), combinações, γc/γs (Tab. 12.1), γn (Tab. 13.1/13.2)
 
-As tabelas são carregadas internamente e exibidas via interface leve, sem necessidade de conexão com banco externo ou internet.
+ - **Limites/Detalhamento** – dimensões mínimas (13.2), deslocamentos-limites (Tab. 13.3), regras de detalhamento de vigas, pilares e lajes
 
-  Problemas que resolve:
+ - **Quantitativo** – tabela de ferros (N, φ, Q, comprimento), colar do Excel, resumo de peso por bitola e taxa kg/m³
 
-RefTab é voltado para situações em que engenheiros precisam:
+ - **Renomeador** – renomeia arquivos de uma pasta (localizar/substituir, prefixo, sufixo de revisão, extensão) ou gera os comandos `ren` para o cmd
 
-📊 Consultar tabelas normativas ou de projeto rapidamente, sem abrir grandes relatórios ou PDFs;
+ - **Unidades** – conversão de unidades
 
-⚡ Evitar troca constante entre documentos externos e ambiente de trabalho, mantendo a referência sempre acessível;
+  Ícone na bandeja:
 
-🧮 Executar conversões de unidades ou acessar bitolas e comprimentos de ancoragem sem erro de digitação;
+ - Clique esquerdo: abre/fecha o painel (ancorado junto à barra de tarefas, em qualquer borda da tela)
+ - Clique direito: Abrir tabelas · Manter aberto (fixar) · Iniciar com o Windows · Sair
+ - Com o painel fixado, ele não se oculta ao clicar fora e pode ser arrastado pelo cabeçalho
+ - No Windows 11, arraste o ícone para fora do menu "^" para deixá-lo sempre visível na barra
+ - Instância única: abrir o executável de novo só mostra o painel
 
-🖥️ Manter uma ferramenta leve, sem dependências de serviços externos.
+  Interface:
 
-Em resumo: reduz o tempo de procura manual e diminui distrações durante o fluxo de projeto estrutural.
+ - Visual no padrão do Deck Builder (lateral azul-marinho, cartões brancos) com **modo escuro** (botão lua/sol na barra superior; a escolha fica salva)
+ - Tabelas começam **recolhidas** (só o título); clique no título para abrir. Botões ⌄/⌃ expandem ou recolhem todas. Resultados das calculadoras e da busca já aparecem abertos
+ - Busca global (Ctrl+F), zoom (A−/A+ ou Ctrl+roda), leitura linha × coluna ao passar o mouse e clique para copiar
 
+  Revisão em relação à NBR 6118:2026 (correções nas tabelas antigas):
 
-  🛠️ Como funciona (arquitetura e lógica)
-  📌 Estrutura geral do projeto
+ - CA-60: η1 = 1,00 na Tabela 8.2 da edição 2026 (era 1,4 na 2014) → ℓb do CA-60 aumentou ~40 %
+ - ℓb agora respeita ℓb ≥ 25φ (valores antigos de C50+ para CA-50 ficavam abaixo) e usa a expressão de fct,m para fck > 50 MPa; valores arredondados para cima
+ - Tabela de bitolas: perímetro e massa recalculados (7 850 kg/m³ × área nominal), coincidindo com a NBR 7480
+ - Armaduras de laje: recalculadas com a área exata (ex.: φ5 c/6 = 3,27 cm²/m; φ20 c/29 = 10,83 cm²/m)
+
+  🛠️ Arquitetura
+
 Componente	Responsabilidade
-MainWindow.xaml	Interface gráfica principal (UI + comportamento)
-MainWindow.xaml.cs	Lógica de interação, visibilidade automática da janela
-ViewModels/MainViewModel.cs	Gerencia dados e bindings para a UI
-Models/*.cs	Representa as linhas e colunas das tabelas (modelos de dados)
-RefTab.csproj	Projeto .NET 10 configurado para WPF Windows
-
-  Fluxo de execução resumido:
-
- - Ao iniciar a aplicação, o MainWindow é carregado com modo Always On Top.
-
- - A UI se conecta ao ViewModel, que injeta os dados tabulares (em memória).
-
- - A janela auto-oculta e expande de acordo com posição do cursor (mouse proximity).
-
- - Tabelas são renderizadas e permitem consulta/cópia de valores conforme necessidade.
-
+App.xaml.cs	Inicialização, instância única, ícone da bandeja
+Services/TrayIcon.cs	NotifyIcon + menu de contexto + "Iniciar com o Windows"
+MainWindow.xaml(.cs)	Painel flyout (posicionamento junto à bandeja, animação, abas)
+Norma/Nbr6118.cs	Expressões da norma (fctm, Eci, ηc, fbd, ℓb, α0t, β1...)
+Norma/Tabelas.cs	Definição de todas as tabelas de referência
+Controls/RefTableView.cs	Renderização genérica das tabelas
+ViewModels/*	Calculadoras, quantitativo e renomeador
 
   🧩 Requisitos e uso
 
-  Requisitos de desenvolvimento:
-
-Windows (desktop)
-
-.NET 10 SDK (ou preview compatível com net10.0-windows)
-
-  Como rodar localmente:
+Windows (desktop) com .NET 10 SDK.
 
 dotnet run
 
-  Como compilar/publish:
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 
-dotnet build -c Release
-
-dotnet publish -c Release -r win-x64 \
-  --self-contained true \
-  -p:PublishSingleFile=true \
-  -p:IncludeNativeLibrariesForSelfExtract=true
-
-Resultado: um único executável (RefTab.exe) auto-contido, sem necessidade de instalação de .NET Runtime.
+Resultado: um único executável (RefTab.exe) auto-contido. Para compilar fora do Windows (apenas verificação), use `dotnet build -p:EnableWindowsTargeting=true`.
 
 
 🤖 Sobre uso de Inteligência Artificial
 
 Este projeto foi desenvolvido com suporte de ferramentas de IA (assistência de código e organização de lógica), e todo o conteúdo foi revisado e corrigido por mim — Lucas Andrade — Engenheiro Civil.
-
-Objetivo dessa integração: acelerar a prototipação e reduzir tarefas repetitivas (como layout, organização de classes e textos explicativos), mantendo precisão técnica e aderência às práticas de engenharia estrutural.
-
-
-  📈 Possíveis próximos passos (sugestões)
-
-📘 Adicionar dados normativos completos (NBR 6118 / tabelas estruturais).
-
-🔄 Sincronização com arquivos IFC ou exportação em formatos CAD/BIM.
-
-📦 Publicação de releases automatizados (GitHub Actions).
-
-🧪 Testes automatizados de regressão para UI e lógica de dados.

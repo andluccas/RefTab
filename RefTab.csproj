@@ -8,4 +8,15 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Logos.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Evita ambiguidades WPF x WinForms (Brush, FontFamily, MessageBox...). WinForms é usado só no TrayIcon. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ícone usado na bandeja (NotifyIcon) -->
+    <Resource Include="Logos.ico" />
+  </ItemGroup>
 </Project>
